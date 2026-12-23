@@ -1,0 +1,17 @@
+{
+  "name": "foggybisonherd",
+  "private": true,
+  "type": "module",
+  "description": "Shared festival planner. The app itself has no build step and no dependencies. This file only runs the local tools and tests.",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "dev:template": "node tools/dev-server.mjs --app template",
+    "check": "node tools/check-lineup.mjs",
+    "test": "node tests/app.test.mjs && node tests/known-issues.mjs",
+    "test:known-issues": "node tests/known-issues.mjs",
+    "backup": "node tools/backup-data.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FoggyBisonHerd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12181A;
+    --cream:#F7F2E2;
+    --line: rgba(18,24,26,0.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:#0B8C84;
+    transition:background 0.25s ease;
+  }
+  body.day-Friday{ background:#0B8C84; }
+  body.day-Saturday{ background:#F26B3A; }
+  body.day-Sunday{ background:#4C9A2A; }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 60px;}
+
+  .header{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+    flex-wrap:nowrap;margin-bottom:12px;
+  }
+  .title-block{min-width:0;}
+  .title-block h1{
+    font-family:'Anton', sans-serif;font-weight:400;letter-spacing:0.5px;
+    font-size:clamp(18px, 5vw, 36px);color:#FFD23E;
+    text-shadow: 3px 3px 0 var(--ink);
+    margin:0;line-height:0.95;
+  }
+  .title-block .sub{
+    font-family:'Space Mono', monospace;color:var(--cream);
+    font-size:12px;margin-top:6px;opacity:0.92;letter-spacing:0.4px;
+  }
+
+  /* day tabs */
+  .day-tabs{display:flex;gap:8px;margin-bottom:12px;}
+  .day-tab{
+    flex:1;text-align:center;font-family:'Anton';font-weight:400;font-size:15px;
+    padding:10px 6px;border:3px solid var(--ink);border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,0.35);color:var(--ink);letter-spacing:0.3px;
+  }
+  .day-tab.active{background:#FFD23E;box-shadow:3px 3px 0 var(--ink);}
+
+  .panel{
+    background:var(--cream);border:3px solid var(--ink);border-radius:16px;
+    box-shadow:5px 5px 0 rgba(0,0,0,0.25);padding:13px 14px;margin-bottom:12px;
+  }
+  .panel-label{
+    font-family:'Space Mono', monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:1px;color:#075C57;font-weight:700;margin-bottom:8px;
+  }
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:5px 2px;}
+  .people-toggle{
+    display:none;margin-top:7px;background:none;border:none;color:#075C57;
+    font-family:'Space Mono', monospace;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 0;
+  }
+  .people-toggle:hover{text-decoration:underline;}
+  .person-chip{
+    display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);
+    border-radius:999px;padding:5px 11px 5px 5px;cursor:pointer;font-weight:600;font-size:13px;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  }
+  .person-chip.me{box-shadow:0 0 0 2px #FF3D7F;}
+  .dot{
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:9.5px;font-weight:800;border:2px solid var(--ink);flex-shrink:0;
+  }
+  .add-person-btn{
+    display:flex;align-items:center;gap:6px;background:#FF3D7F;color:#fff;border:2px solid var(--ink);
+    border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;
+  }
+  .add-form{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);}
+  .add-form input[type=text]{
+    padding:9px 11px;border:2px solid var(--ink);border-radius:8px;font-family:'Inter';
+    font-size:16px;width:100%;max-width:280px;margin-bottom:9px;
+  }
+  .swatch-grid{display:flex;flex-wrap:wrap;gap:6px;max-width:340px;margin-bottom:10px;}
+  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;}
+  .swatch.selected{border-color:var(--ink);box-shadow:0 0 0 2px #FFD23E;}
+  .form-actions{display:flex;gap:8px;}
+  .save-mini{
+    background:var(--ink);color:#fff;border:none;border-radius:8px;padding:9px 16px;
+    font-weight:700;cursor:pointer;font-size:13px;
+  }
+  .cancel-mini{
+    background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:8px;
+    padding:8px 15px;font-weight:700;cursor:pointer;font-size:13px;
+  }
+
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .filter-chip{
+    font-family:'Space Mono', monospace;font-size:11.5px;border:2px solid var(--ink);
+    background:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:700;
+  }
+  .filter-chip.on{background:#075C57;color:#fff;}
+
+  .grid-outer{
+    background:#075C57;border:3px solid var(--ink);border-radius:16px;
+    box-shadow:5px 5px 0 rgba(0,0,0,0.25);overflow-x:auto;overflow-y:hidden;
+  }
+  body.day-Saturday .grid-outer{background:#B3401F;}
+  body.day-Sunday .grid-outer{background:#2E6A17;}
+
+  .grid-inner{display:flex;min-width:max-content;}
+  .time-col{width:32px;flex-shrink:0;position:sticky;left:0;z-index:6;background:#075C57;border-right:2px solid rgba(255,255,255,0.15);padding-top:54px;}
+  .time-label{
+    position:absolute;left:0;right:0;font-family:'Space Mono', monospace;font-size:9px;
+    color:var(--cream);opacity:0.75;padding-left:3px;transform:translateY(-6px);
+  }
+  .stage-col{width:clamp(68px, calc((100vw - 68px) / 4), 180px);flex-shrink:0;border-right:1px solid rgba(255,255,255,0.12);position:relative;}
+  .stage-head{
+    height:54px;background:var(--ink);color:#FFD23E;font-family:'Anton';font-weight:400;
+    font-size:10.5px;letter-spacing:0.2px;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:3px 4px;position:relative;z-index:5;line-height:1.08;overflow:hidden;
+  }
+  .stage-body{position:relative;}
+
+  .act{
+    position:absolute;left:3px;right:3px;background:#FFD23E;border:2px solid var(--ink);
+    border-radius:7px;padding:3px 3px 4px;cursor:pointer;overflow:hidden;
+    transition:filter 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  }
+  .act:hover{filter:brightness(1.06);}
+  .act.dimmed{opacity:0.25;}
+  .act.mine{background:#FFE38A;box-shadow:0 0 0 3px #FF3D7F;}
+  .act.converge{box-shadow:0 0 0 3px #fff, 0 0 14px 2px rgba(255,255,255,0.85);}
+  .act-name{
+    font-weight:800;font-size:10.5px;line-height:1.12;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .act-time{font-family:'Space Mono', monospace;font-size:clamp(8px,2.2vw,10px);color:#075C57;font-weight:700;margin-top:2px;line-height:1.1;white-space:nowrap;letter-spacing:-.12px;}
+  .act-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;}
+  .mini-dot{
+    width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);
+    font-size:6.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .converge-badge{position:absolute;top:2px;right:3px;font-size:9px;}
+  .empty-note{color:var(--cream);font-family:'Space Mono', monospace;font-size:12px;padding:16px;}
+
+  .footer-hint{
+    color:var(--cream);font-family:'Space Mono', monospace;font-size:11px;
+    text-align:center;margin-top:14px;opacity:0.85;line-height:1.6;
+  }
+
+  /* who's-going modal */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(7,20,20,0.65);display:flex;
+    align-items:center;justify-content:center;z-index:60;padding:20px;
+  }
+  .modal{
+    background:var(--cream);border:3px solid var(--ink);border-radius:16px;
+    max-width:360px;width:100%;max-height:70vh;overflow-y:auto;padding:18px;
+    box-shadow:6px 6px 0 rgba(0,0,0,0.35);
+  }
+  .modal, .modal *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+  .modal input, .modal input *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
+  .modal h3{font-family:'Anton';font-weight:400;margin:0 0 10px;color:#075C57;font-size:19px;}
+  .who-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-weight:600;font-size:14px;}
+  .who-row .dot{width:24px;height:24px;font-size:10px;}
+  .modal-close{
+    display:block;margin:14px auto 0;background:var(--ink);color:#fff;border:none;
+    border-radius:999px;padding:8px 20px;font-weight:700;cursor:pointer;
+  }
+  .none-yet{font-family:'Space Mono';font-size:12px;color:#556;}
+  .map-modal{
+    background:var(--cream);border:3px solid var(--ink);border-radius:16px;
+    max-width:95vw;width:100%;max-height:85vh;overflow:auto;padding:10px;
+    box-shadow:6px 6px 0 rgba(0,0,0,0.35);
+  }
+  .map-modal img{width:100%;display:block;border-radius:10px;}
+  .map-modal-close{
+    position:fixed;top:16px;right:16px;z-index:70;background:var(--ink);color:#FFD23E;
+    border:2px solid #FFD23E;border-radius:999px;padding:8px 16px;font-weight:700;
+    font-family:'Space Mono',monospace;font-size:13px;cursor:pointer;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  }
+  .map-zoom-controls{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:70;
+    display:flex;gap:10px;
+  }
+  .map-zoom-btn{
+    width:46px;height:46px;border-radius:50%;background:var(--ink);color:#FFD23E;
+    border:2px solid #FFD23E;font-size:22px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  }
+  .search-result{cursor:pointer;border-bottom:1px solid var(--line);}
+  .search-result:hover{background:#f2ecd8;}
+  #search-input{
+    width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--ink);
+    border-radius:8px;font-family:'Inter';font-size:16px;margin-bottom:12px;
+  }
+
+  .loading{color:var(--cream);font-family:'Space Mono';padding:40px;text-align:center;}
+  .sync-banner{
+    background:#FFD23E;color:#12181A;border:2px solid var(--ink);border-radius:10px;
+    padding:9px 13px;font-family:'Space Mono', monospace;font-size:12px;font-weight:700;
+    margin-bottom:10px;box-shadow:3px 3px 0 rgba(0,0,0,0.25);
+  }
+  #search-fab{
+    display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#FFD23E;
+    border:2px solid #FFD23E;border-radius:999px;padding:7px 12px;font-family:'Space Mono', monospace;
+    font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:10px;flex-shrink:0;white-space:nowrap;
+  }
+  .time-col{background:inherit;}
+  .grid-inner{background:inherit;}
+  .person-chip{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .person-chip span:last-child{overflow-wrap:anywhere;}
+  .who-row{overflow-wrap:anywhere;}
+  .act-name{overflow-wrap:anywhere;-webkit-line-clamp:var(--lines,2);}
+  .act.roomy .act-name{font-size:11px;}
+  .act-dots .mini-dot{flex-shrink:0;}
+  .act-dots .mini-dot,.act-dots .more{white-space:nowrap;}
+  .act-dots{align-items:center;}
+  .act.short{padding:2px 3px;}
+  .act.short .act-name{-webkit-line-clamp:1;}
+  .act.short .act-time{font-size:8px;margin-top:1px;}
+  .act.short .act-dots{margin-top:1px;}
+  .act.short .mini-dot{width:12px;height:12px;}
+  .act.converge .act-name{padding-right:11px;}
+  .act.search-hit{outline:3px solid white;outline-offset:-3px;opacity:1;}
+  .act-dots .more{color:var(--ink);font-size:10px;font-weight:800;line-height:14px;}
+  .grid-outer{scroll-padding-left:34px;}
+  .day-tabs,.act,.person-chip,.filter-chip,.swatch{touch-action:manipulation;}
+  .filter-chip.genre-chip{color:var(--ink)!important;}
+  .filter-chip.genre-chip.on{color:white!important;background:#075C57!important;}
+  .sync-banner{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:100;max-width:93vw;width:max-content;pointer-events:none;}
+  .sync-banner button{cursor:pointer;pointer-events:auto;}
+  .save-mini:disabled{opacity:.6;cursor:wait;}
+  .swatch{padding:0;flex:none;}
+  [role="button"]:focus-visible,.swatch:focus-visible{outline:3px solid #2984db;outline-offset:1px;}
+  @media (max-width:359px){.title-block h1{font-size:15px;} #search-fab{font-size:10px;padding:6px 8px;}}
+</style>
+</head>
+<body>
+<div class="sync-banner" id="status" role="status" aria-live="polite" hidden></div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- color palette (up to 30 distinguishable colors) ---------- */
+const HOT_THRESHOLD = 5; // how many people wanting an act triggers the 🔥 badge
+const PEOPLE_COLLAPSE_LIMIT = 5; // show "See more" once the crew is bigger than roughly 2 rows
+
+const PALETTE = [
+  '#E63946','#D62839','#F3722C','#F8961E','#F9844A','#C9A227','#90A926','#52D726',
+  '#2D6A4F','#1B998B','#17E0D1','#118AB2','#1D75FB','#3A0CA3','#6A4C93','#9B5DE5',
+  '#D62AD0','#FF3D7F','#C9184A','#8B5E22','#6F4518','#495057','#16181A','#FF6B6B',
+  '#06D6A0','#EF476F','#FFB703','#023E8A','#7209B7','#B5179E'
+];
+
+const GENRES = [
+  {name:'Pop', color:'#FF3D7F'},
+  {name:'Rap', color:'#FFB703'},
+  {name:'Rock', color:'#E63946'},
+  {name:'Electronic', color:'#17E0D1'},
+  {name:'Folk/Country', color:'#90A926'},
+  {name:'R&B', color:'#9B5DE5'}
+];
+
+function contrastText(hex){
+  const c = hex.replace('#','');
+  const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  const lum = (0.299*r + 0.587*g + 0.114*b)/255;
+  return lum > 0.6 ? '#12181A' : '#FFFFFF';
+}
+
+/* ---------- schedule data ---------- */
+function tp(h,m){ return (h%12)*60 + m; }
+function lbl(h1,m1,h2,m2){
+  const f=(h,m)=>`${h}:${m.toString().padStart(2,'0')}`;
+  return `${f(h1,m1)}–${f(h2,m2)} PM`;
+}
+// ⚠️ CONFIGURE ME: this is Outside Lands 2026's lineup, included as a working
+// example. Replace DAY_PREFIX, STAGES, ACTS and aliases with your festival's data.
+const DAY_PREFIX = { Friday:'F', Saturday:'A', Sunday:'U' };
+function A(day,stage,name,h1,m1,h2,m2,id,genre){
+  return {id: DAY_PREFIX[day]+'-'+id, stage, name, s:tp(h1,m1), e:tp(h2,m2), label: lbl(h1,m1,h2,m2), genre};
+}
+
+const STAGES = {
+  Friday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Hot Goth GF @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
+  Saturday: [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Oasis @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
+  Sunday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Polyglamorous @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']]
+};
+
+const ACTS = {
+Friday: [
+  A('Friday','lands-end','Faouzia',12,5,12,50,'a1','Pop'),
+  A('Friday','lands-end','Grace Ives',1,20,2,5,'a2','Electronic'),
+  A('Friday','lands-end','Durand Bernarr',2,35,3,25,'a3','R&B'),
+  A('Friday','lands-end','Wet Leg',3,55,4,45,'a4','Rock'),
+  A('Friday','lands-end','GloRilla',5,15,6,15,'a5','Rap'),
+  A('Friday','lands-end','Labrinth',6,45,7,55,'a6','R&B'),
+  A('Friday','lands-end','Charli XCX',8,40,9,55,'a7','Pop'),
+
+  A('Friday','twin-peaks','Nezza',12,35,1,20,'b1','Pop'),
+  A('Friday','twin-peaks','Kerala Dust',2,5,2,50,'b2','Electronic'),
+  A('Friday','twin-peaks','Alleycvt',3,35,4,25,'b3','Electronic'),
+  A('Friday','twin-peaks','Tinashe',5,10,6,0,'b4','Pop'),
+  A('Friday','twin-peaks','Clipse',6,45,7,35,'b5','Rap'),
+  A('Friday','twin-peaks','Griztronics',8,25,9,50,'b6','Electronic'),
+
+  A('Friday','sutro','Bad Nerves',12,25,1,10,'c1','Rock'),
+  A('Friday','sutro','Die Spitz',1,40,2,25,'c2','Rock'),
+  A('Friday','sutro','The Story So Far',2,55,3,40,'c3','Rock'),
+  A('Friday','sutro','Sierra Ferrell',4,10,5,10,'c4','Folk/Country'),
+  A('Friday','sutro','Geese',5,50,6,50,'c5','Rock'),
+  A('Friday','sutro','Turnstile',7,20,8,20,'c6','Rock'),
+  A('Friday','sutro','Modest Mouse',8,50,9,50,'c7','Rock'),
+
+  A('Friday','panhandle','Dani Satin & Always Hallways',12,0,12,30,'d1','Pop'),
+  A('Friday','panhandle','Chezile',1,20,2,0,'d2','Pop'),
+  A('Friday','panhandle','Sawyer Hill',2,50,3,30,'d3','Rock'),
+  A('Friday','panhandle','Billie Marten',4,25,5,5,'d4','Folk/Country'),
+  A('Friday','panhandle','Goldie Boutilier',6,0,6,40,'d5','Pop'),
+  A('Friday','panhandle','Dylan Brady',7,35,8,20,'d6','Electronic'),
+
+  A('Friday','soma','Vertigo',12,0,12,55,'e1','Electronic'),
+  A('Friday','soma','Luke Alessi',12,55,2,25,'e2','Electronic'),
+  A('Friday','soma','Tobiahs',2,25,3,55,'e3','Electronic'),
+  A('Friday','soma','MPH',3,55,5,25,'e4','Electronic'),
+  A('Friday','soma','KI/KI',5,25,6,55,'e5','Electronic'),
+  A('Friday','soma','¥ØU$UK€ ¥UK1MAT$U',6,55,8,25,'e6','Electronic'),
+  A('Friday','soma','Odd Mob & Omnom present Hyperbeam',8,25,9,55,'d7','Electronic'),
+
+  A('Friday','dolores','DJ Erinyes',12,30,1,15,'f1','Electronic'),
+  A('Friday','dolores','DJ Dolomedes',1,15,2,0,'f2','Electronic'),
+  A('Friday','dolores','Pink Stiletto',2,0,2,30,'f3','Electronic'),
+  A('Friday','dolores','DJ Starr Noir',2,30,3,20,'f4','Electronic'),
+  A('Friday','dolores','Hot Goth Freak Show',3,20,3,50,'f5','Electronic'),
+  A('Friday','dolores','Soltera',3,50,4,35,'f6','Electronic'),
+  A('Friday','dolores','DJ Hopeless & Hot Goth Pole Show',4,35,5,20,'f7','Electronic'),
+  A('Friday','dolores','Ms. Boan',5,20,6,5,'f8','Electronic'),
+  A('Friday','dolores','Hot Goth Freak Show',6,5,6,35,'f9','Electronic'),
+  A('Friday','dolores','Light Asylum',6,45,7,30,'f10','Electronic'),
+  A('Friday','dolores','Romy (DJ Set)',7,30,8,30,'f11','Electronic'),
+
+  A('Friday','duboce','Nezza',2,5,2,35,'g1','Pop'),
+  A('Friday','duboce','Chezile',3,25,3,55,'g2','Pop'),
+  A('Friday','duboce','Luke Alessi',4,45,5,15,'g3','Electronic'),
+  A('Friday','duboce','Alleycvt',6,15,6,45,'g4','Electronic'),
+  A('Friday','duboce','Tobiahs',7,55,8,40,'g5','Electronic'),
+
+  A('Friday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
+  A('Friday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
+  A('Friday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
+  A('Friday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Friday','cocktail','Bootie Mashup: Diva Pop w/ DJ Tyme',5,5,6,5,'h5','Electronic'),
+  A('Friday','cocktail','The Emo Night Tour',6,20,7,20,'h6','Electronic'),
+],
+Saturday: [
+  A('Saturday','lands-end','Bandalos Chinos',12,10,12,55,'a1','Rock'),
+  A('Saturday','lands-end','Haute & Freddy',1,25,2,10,'a2','Pop'),
+  A('Saturday','lands-end','Audrey Hobert',2,40,3,30,'a3','Pop'),
+  A('Saturday','lands-end','Lucy Dacus',4,0,4,50,'a4','Rock'),
+  A('Saturday','lands-end','Ethel Cain',5,20,6,20,'a5','Folk/Country'),
+  A('Saturday','lands-end','DJO',6,50,7,50,'a6','Rock'),
+  A('Saturday','lands-end','The Strokes',8,35,9,55,'a7','Rock'),
+
+  A('Saturday','twin-peaks','Red Leather',12,30,1,10,'b1','Rock'),
+  A('Saturday','twin-peaks','After',1,55,2,35,'b2','Pop'),
+  A('Saturday','twin-peaks','Łaszewo',3,10,4,0,'b3','Pop'),
+  A('Saturday','twin-peaks','Malcolm Todd',4,45,5,45,'b4','Pop'),
+  A('Saturday','twin-peaks','Dijon',6,30,7,20,'b5','R&B'),
+  A('Saturday','twin-peaks','The XX',8,10,9,25,'b6','Electronic'),
+
+  A('Saturday','sutro','Rio Kosta',12,35,1,20,'c1','Electronic'),
+  A('Saturday','sutro','Wunderhorse',1,50,2,35,'c2','Rock'),
+  A('Saturday','sutro','Sienna Spiro',3,5,3,50,'c3','R&B'),
+  A('Saturday','sutro','Yard Act',4,20,5,5,'c4','Rock'),
+  A('Saturday','sutro','Snow Strippers',5,35,6,20,'c5','Electronic'),
+  A('Saturday','sutro',"It's Murph",6,50,8,0,'c6','Electronic'),
+  A('Saturday','sutro','PinkPantheress',8,45,9,45,'c7','Pop'),
+
+  A('Saturday','panhandle','Ryman',12,0,12,30,'d1','Folk/Country'),
+  A('Saturday','panhandle','Racing Mount Pleasant',1,10,1,50,'d2','Folk/Country'),
+  A('Saturday','panhandle','Ally Evenson',2,35,3,5,'d3','Pop'),
+  A('Saturday','panhandle','Automatic',4,0,4,40,'d4','Rock'),
+  A('Saturday','panhandle','Silvana Estrada',5,45,6,25,'d5','Folk/Country'),
+  A('Saturday','panhandle','DJ Trixie Mattel',7,20,8,5,'d6','Electronic'),
+
+  A('Saturday','soma','Bad Juuju',12,35,1,55,'e1','Electronic'),
+  A('Saturday','soma','1-800 Girls',1,55,3,25,'e2','Electronic'),
+  A('Saturday','soma','Camoufly',3,25,4,55,'e3','Electronic'),
+  A('Saturday','soma','Sultan + Shepard',4,55,6,25,'e4','Electronic'),
+  A('Saturday','soma','Ben Böhmer',6,40,8,10,'e5','Electronic'),
+  A('Saturday','soma','Lane 8',8,25,9,55,'e6','Electronic'),
+
+  A('Saturday','dolores','Oasis DJ Set: Beverly Chills',12,30,1,15,'f1','Electronic'),
+  A('Saturday','dolores',"Out Tonight: A Musical Singalong feat. D'Arcy Drollinger",1,15,2,15,'f2','Electronic'),
+  A('Saturday','dolores','Reparations w/ Nicki Jizz feat. Kori King',3,15,4,45,'f3','Electronic'),
+  A('Saturday','dolores','Oasis DJ Set: DJ Ion the Prize',4,45,5,45,'f4','Electronic'),
+  A('Saturday','dolores','Princess w/ Tito Soto feat. Lydia B Kollins',5,45,7,15,'f5','Electronic'),
+  A('Saturday','dolores','Princess DJ Set: DJ Vrok',7,15,8,30,'f6','Electronic'),
+
+  A('Saturday','duboce','Surprise Guest',12,15,1,45,'g1','Pop'),
+  A('Saturday','duboce','Bandalos Chinos',2,10,2,40,'g2','Rock'),
+  A('Saturday','duboce','Racing Mount Pleasant',3,30,4,0,'g3','Folk/Country'),
+  A('Saturday','duboce','Rio Kosta DJ Set',4,50,5,20,'g4','Electronic'),
+  A('Saturday','duboce','Łaszewo',6,20,6,50,'g5','Pop'),
+  A('Saturday','duboce','Bad Juuju',7,50,8,35,'g6','Electronic'),
+
+  A('Saturday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
+  A('Saturday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
+  A('Saturday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
+  A('Saturday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Saturday','cocktail','Bootie Mashup: Hip Hop Fuego w/ DJ Airsun',5,5,6,5,'h5','Electronic'),
+  A('Saturday','cocktail','Electric Feels',6,20,7,20,'h6','Electronic'),
+],
+Sunday: [
+  A('Sunday','lands-end',"San Francisco Gay Men's Chorus",12,0,12,40,'a1','Pop'),
+  A('Sunday','lands-end','Sports',1,10,1,55,'a2','Pop'),
+  A('Sunday','lands-end','Balu Brigada',2,25,3,15,'a3','Pop'),
+  A('Sunday','lands-end','Jade',3,45,4,45,'a4','Pop'),
+  A('Sunday','lands-end','Disco Lines',5,15,6,15,'a5','Electronic'),
+  A('Sunday','lands-end','Empire of the Sun',6,45,7,45,'a6','Electronic'),
+  A('Sunday','lands-end','RÜFÜS DU SOL',8,25,9,55,'a7','Electronic'),
+
+  A('Sunday','twin-peaks','Magnus Ferrell',12,45,1,25,'b1','Pop'),
+  A('Sunday','twin-peaks','Sosocamo',2,10,2,55,'b2','Rap'),
+  A('Sunday','twin-peaks','Destin Conrad',3,40,4,30,'b3','R&B'),
+  A('Sunday','twin-peaks','KWN',5,15,6,5,'b4','Pop'),
+  A('Sunday','twin-peaks','Mariah the Scientist',6,50,7,50,'b5','R&B'),
+  A('Sunday','twin-peaks','Baby Keem',8,40,9,55,'b6','Rap'),
+
+  A('Sunday','sutro','Death Cab for Cutie',12,40,1,30,'c1','Rock'),
+  A('Sunday','sutro','Marlon Funaki',1,50,2,30,'c7','Rock'),
+  A('Sunday','sutro','Momma',3,0,3,45,'c2','Rock'),
+  A('Sunday','sutro','Kingfishr',4,15,5,5,'c3','Folk/Country'),
+  A('Sunday','sutro','The Temper Trap',5,35,6,25,'c4','Rock'),
+  A('Sunday','sutro','Not for Radio',7,5,7,55,'c5','Rock'),
+  A('Sunday','sutro','Death Cab for Cutie',8,25,9,40,'c6','Rock'),
+
+  A('Sunday','panhandle','Cruz Beckham',12,0,12,40,'d1','Pop'),
+  A('Sunday','panhandle','Day We Ran',1,25,2,5,'d2','Rock'),
+  A('Sunday','panhandle','Amble',2,55,3,35,'d3','Folk/Country'),
+  A('Sunday','panhandle','Night Tapes',4,30,5,10,'d4','Electronic'),
+  A('Sunday','panhandle','Infinity Song',6,5,6,45,'d5','R&B'),
+  A('Sunday','panhandle','Frost Children',7,50,8,35,'d6','Electronic'),
+
+  A('Sunday','soma','Etari',12,5,1,35,'e1','Electronic'),
+  A('Sunday','soma','X Club.',1,35,3,10,'e2','Electronic'),
+  A('Sunday','soma','Carlita',3,10,4,45,'e3','Electronic'),
+  A('Sunday','soma','Boys Noize',4,45,6,20,'e4','Electronic'),
+  A('Sunday','soma','Miss Monique',6,20,7,55,'e5','Electronic'),
+  A('Sunday','soma','Boris Brejcha',7,55,9,55,'e6','Electronic'),
+
+  A('Sunday','dolores','Charles Hawthorne',12,45,2,25,'f1','Electronic'),
+  A('Sunday','dolores',"Mark O'Brien",2,25,3,45,'f2','Electronic'),
+  A('Sunday','dolores','Grace Towers & Friends',3,45,4,5,'f3','Electronic'),
+  A('Sunday','dolores','Stanley Frank Sensation',4,5,5,5,'f4','Electronic'),
+  A('Sunday','dolores','Beya',5,5,6,5,'f5','Electronic'),
+  A('Sunday','dolores','Grace Towers & Friends',6,5,6,25,'f6','Electronic'),
+  A('Sunday','dolores','Elaine & Robin',6,25,7,25,'f7','Electronic'),
+  A('Sunday','dolores','DJ Minx',7,25,8,25,'f8','Electronic'),
+
+  A('Sunday','duboce','Britton',2,5,2,35,'g1','Pop'),
+  A('Sunday','duboce','Day We Ran',3,25,3,55,'g2','Rock'),
+  A('Sunday','duboce','Frost Children DJ Set',4,45,5,30,'g3','Electronic'),
+  A('Sunday','duboce','Marlon Funaki',6,15,6,45,'g4','Rock'),
+  A('Sunday','duboce','Surprise Guest',7,45,8,45,'g5','Pop'),
+
+  A('Sunday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
+  A('Sunday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
+  A('Sunday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
+  A('Sunday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Sunday','cocktail','Aidan Corcoran',5,15,5,45,'h5','Pop'),
+  A('Sunday','cocktail','Help Me Lose My Mind: UK Garage & House w/ MPHD',6,0,7,0,'h6','Electronic'),
+]
+};
+
+/* ---------- state ---------- */
+let people = [];       // [{id, name, color}]
+let picks = {};         // {personId: [actId,...]}
+let myId = null;
+let currentDay = 'Friday';
+let filterMode = 'all';
+let addFormOpen = false;
+let pendingColor = PALETTE[0];
+let draftName = '';
+let whoModalActId = null;
+let searchOpen = false;
+let searchQuery = '';
+
+const app = document.getElementById('app');
+
+/* ---------- firebase realtime database ---------- */
+// ⚠️ CONFIGURE ME: create your own free Firebase Realtime Database and paste its
+// URL here. Choose a unique DATA_NODE and LS_KEY per event.
+// This placeholder intentionally leaves the editor disconnected.
+const FB_URL = 'https://YOUR-PROJECT-default-rtdb.firebaseio.com'.replace(/\/+$/,'');
+const DATA_NODE = '/festival-data';
+
+
+const LS_KEY = 'fbh-my-id';
+// identity lives ONLY in this browser's localStorage — private to this device.
+// The URL is never trusted for identity, even if it contains an old-style
+// #id=... hash from a link that's already circulating — that hash is
+// scrubbed on load and ignored, so a shared link can never carry anyone's
+// identity to anyone else, no matter which copy of the link people click.
+function getStoredId(){
+  try{
+    const fromLS = localStorage.getItem(LS_KEY);
+    if(fromLS) return fromLS;
+  }catch(e){ /* localStorage unavailable (e.g. private browsing) */ }
+  return null;
+}
+function setStoredId(id){
+  try{ localStorage.setItem(LS_KEY, id); }catch(e){ /* ignore */ }
+}
+function clearStoredId(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){ /* ignore */ }
+}
+
+const dataURL = FB_URL + DATA_NODE + '.json';
+let base = {people:[], picks:{}};
+let ready = false, writing = false, fetching = false, retryTimer = 0, refreshTimer = 0;
+let revision = 0, retries = 0, live = false, issue = '', currentWrite = null;
+const pending = [];
+let editConflict=false;
+function acknowledgeConflict(){ editConflict=false; syncStatus(); }
+
+// Reject malformed data before using it in HTML or writing it back.
+// Empty collections disappear in Firebase. Keep any existing extra fields.
+function snapshot(value){
+  if(value===null) value = {};
+  const validId = x=>typeof x==='string' && /^[a-zA-Z0-9_-]+$/.test(x) && !(x in Object.prototype);
+  const record = x=>x && typeof x==='object' && !Array.isArray(x);
+  const {people=[], picks={}} = value;
+  if(!record(value) || !Array.isArray(people) || !record(picks) ||
+     people.some(p=>!record(p) || !validId(p.id) || typeof p.name!=='string' || !p.name.trim() ||
+        typeof p.color!=='string' || !/^#[0-9a-f]{6}$/i.test(p.color)) ||
+     new Set(people.map(p=>p.id)).size !== people.length ||
+     Object.entries(picks).some(([id,list])=>!validId(id) || !Array.isArray(list) || list.some(x=>typeof x!=='string'))){
+    throw Error('Unexpected crew data');
+  }
+  return {...value,people,picks};
+}
+
+// An action records the intended result, never a snapshot of the whole crew.
+// Replaying an action after a lost reply must be safe.
+function applyAction(data, action){
+  const {id, type, value, actId} = action;
+  const person = data.people.find(p=>p.id===id);
+  if(type==='join'){
+    if(person) return false;
+    data.people.push({...value});
+    if(actId) data.picks[id]=[actId];
+    return true;
+  }
+  if(!person) return false;  // another device removed this person
+  if(type==='remove'){
+    data.people = data.people.filter(p=>p.id!==id);
+    delete data.picks[id];
+  }else if(type==='pick'){
+    const ids = new Set(data.picks[id] || []);
+    if(ids.has(actId)===value) return false;
+    if(value) ids.add(actId); else ids.delete(actId);
+    if(ids.size) data.picks[id]=[...ids]; else delete data.picks[id];
+  }else if(type==='name' || type==='color'){
+    if(person[type]===value) return false;
+    person[type]=value;
+  }else throw Error('Unexpected edit');
+  return true;
+}
+
+function syncStatus(){
+  let msg = '';
+  if(!ready) msg = issue || 'Loading crew. You can browse the lineup now.';
+  else if(issue) msg = issue;
+  else if(pending.length) msg = 'Saving changes. Keep this page open.';
+  else if(editConflict) msg = 'Another phone edited this profile first. Review its changes before editing again.';
+  else if(!live && window.EventSource) msg = 'Reconnecting to live updates…';
+  const el = document.getElementById('status');
+  el.hidden = !msg;
+  const action=issue?' <button onclick="retryNow()">Retry</button>':
+    editConflict && !pending.length?' <button onclick="acknowledgeConflict()">OK</button>':'';
+  el.innerHTML = msg ? escapeHtml(msg)+action : '';
+}
+
+function rebuild(force=false){
+  const next = JSON.parse(JSON.stringify(base));
+  pending.forEach(action=>applyAction(next, action));
+  people = next.people; picks = next.picks;
+  const missing = id=>id && !people.some(p=>p.id===id);
+  if(missing(myId)){ myId=null; clearStoredId(); }
+  if(missing(highlightPersonId)) highlightPersonId=null;
+  if(missing(personSettingsFor)){ personSettingsFor=null; editDraft=null; force=true; }
+  syncStatus();
+  // Keep the actual input node alive so phone keyboards and selections survive.
+  if(!force && (searchOpen || addFormOpen || personSettingsFor || mapModalOpen)) return;
+  render();
+}
+
+async function request(options){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),10000);
+  try{
+    const res = await fetch(dataURL, {...options, cache:'no-store', signal:controller.signal});
+    if(res.status===412 && options.method==='PUT') return null;
+    if(!res.ok) throw Error('Database returned '+res.status);
+    if(options.method==='PUT') return true;
+    const etag = res.headers.get('ETag');
+    if(!etag || etag==='*') throw Error('Missing version token');
+    return {data:snapshot(await res.json()),etag};
+  }finally{ clearTimeout(timeout); }
+}
+const readLatest = ()=>request({headers:{'X-Firebase-ETag':'true'}});
+
+async function fetchInitial(){
+  if(fetching) return;
+  fetching=true;
+  clearTimeout(refreshTimer);
+  const start = revision;
+  try{
+    const {data}=await readLatest();
+    if(revision!==start) return; // a more recent stream or save already arrived
+    const first = !ready;
+    base=data;
+    revision++;
+    ready=true;
+    if(first) myId=getStoredId();
+    if(!pending.length) issue='';
+    rebuild(first);
+  }catch(e){
+    console.warn('Crew refresh failed',e);
+    if(!ready) issue='Could not load the crew. Edits are paused until it is safe to save.';
+    else if(!pending.length) issue='Could not refresh the crew. Trying again.';
+    syncStatus();
+    refreshTimer=setTimeout(fetchInitial,5000);
+  }finally{ fetching=false; }
+}
+
+function queueEdit(action){
+  if(!ready) return;
+  const key = a=>a.type+':'+a.id+':'+(a.actId||'');
+  // Collapse repeated edits waiting behind an in-flight change.
+  const stale=pending.findIndex(a=>a!==currentWrite && key(a)===key(action));
+  if(stale>=0){
+    action.before=pending[stale].before;
+    pending.splice(stale,1);
+  }
+  pending.push(action);
+  rebuild(true);
+  if(!retryTimer) flush();
+}
+
+async function flush(){
+  if(!ready || writing || !pending.length) return;
+  writing=true;
+  let conflicts=0;
+  try{
+    while(pending.length){
+      currentWrite=pending[0];
+      const start=revision;
+      const {data,etag}=await readLatest();
+      const person=data.people.find(p=>p.id===currentWrite.id);
+      const field=currentWrite.type;
+      const conflict=person && (field==='name' || field==='color') &&
+        person[field]!==currentWrite.before && person[field]!==currentWrite.value;
+      if(conflict) editConflict=true;
+      const changed=!conflict && applyAction(data,currentWrite);
+      if(changed){
+        const ok=await request({method:'PUT', headers:{'Content-Type':'application/json','If-Match':etag},
+          body:JSON.stringify(data)});
+        if(!ok){
+          // HTTP 412 means a friend saved between our read and write.
+          // Re-read and apply only this action to that latest value.
+          if(++conflicts>5) throw Error('Crew is busy');
+          await new Promise(resolve=>setTimeout(resolve,50+Math.random()*180));
+          continue;
+        }
+      }
+      if(revision===start){ base=data; revision++; }
+      else {
+        // An event may be our acknowledgement or a newer edit. Reconcile
+        // from the server instead of overwriting it with the outgoing body.
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(fetchInitial,100);
+      }
+      pending.shift();
+      currentWrite=null;
+      retries=0;
+      conflicts=0;
+      issue='';
+      rebuild();
+    }
+  }catch(e){
+    console.warn('Save delayed',e);
+    issue='Changes are waiting to sync. Keep this page open while we retry.';
+    retryTimer=setTimeout(()=>{retryTimer=0; flush();},Math.min(15000,1000*2**retries++));
+    syncStatus();
+  }finally{ writing=false; currentWrite=null; }
+}
+function retryNow(){
+  clearTimeout(retryTimer); retryTimer=0;
+  if(ready && pending.length) flush(); else fetchInitial();
+}
+window.addEventListener('online',retryNow);
+window.addEventListener('beforeunload',e=>{
+  if(pending.length){e.preventDefault(); e.returnValue='';}
+});
+
+let streamRetryDelay = 2000;
+function connectStream(){
+  if(!window.EventSource){
+    setInterval(fetchInitial,15000);
+    return;
+  }
+  const es = new EventSource(dataURL);
+  es.addEventListener('put',e=>{
+    try{
+      const msg=JSON.parse(e.data);
+      if(!ready || msg.path!=='/'){fetchInitial(); return;}
+      const data=snapshot(msg.data);
+      live=true;
+      streamRetryDelay=2000;
+      if(!pending.length) issue='';
+      base=data;
+      revision++;
+      rebuild();
+    }catch(err){
+      live=false;
+      syncStatus();
+      fetchInitial();
+    }
+  });
+  es.addEventListener('patch',fetchInitial);
+  es.onerror=()=>{
+    es.close(); live=false; syncStatus();
+    setTimeout(connectStream,streamRetryDelay);
+    streamRetryDelay=Math.min(streamRetryDelay*1.5,15000);
+  };
+}
+
+/* ---------- helpers ---------- */
+function usedColors(){ return new Set(people.map(p=>p.color)); }
+function availableColors(){
+  const used = usedColors();
+  const free = PALETTE.filter(c=>!used.has(c));
+  return free.length ? free : PALETTE;
+}
+function initialsOf(name){
+  const parts = name.trim().split(/\s+/);
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+function wantersFor(actId){
+  return people.filter(p => (picks[p.id]||[]).includes(actId));
+}
+
+let highlightPersonId = null;
+let genreFilter = null;
+let peopleExpanded = false;
+function togglePeopleExpanded(){ peopleExpanded = !peopleExpanded; render(); }
+function toggleHighlight(id){
+  searchHit=null;
+  highlightPersonId=(highlightPersonId===id)?null:id;
+  render();
+}
+function toggleGenreFilter(g){
+  searchHit=null;
+  genreFilter=(genreFilter===g)?null:g;
+  render();
+}
+function setPersonColor(id,color){
+  if(!ready || !people.some(x=>x.id===id)) return;
+  queueEdit({type:'color',id,value:color,before:people.find(p=>p.id===id).color});
+}
+
+function deletePerson(id){
+  const p=people.find(x=>x.id===id);
+  if(!ready || !p || !confirm(`Remove ${p.name} and all their picks? This can't be undone.`)) return;
+  personSettingsFor=null;
+  editDraft=null;
+  queueEdit({type:'remove',id});
+}
+
+let personSettingsFor=null;
+let editDraft=null, editOriginal=null;
+function openPersonSettings(id){
+  personSettingsFor=id;
+  editDraft=null;
+  editOriginal=people.find(p=>p.id===id)?.name;
+  render();
+}
+function claimIdentity(id){
+  if(!people.some(p=>p.id===id)) return;
+  myId=id;
+  setStoredId(id);
+  closePersonSettings();
+}
+function closePersonSettings(){ personSettingsFor=null; editDraft=null; render(); }
+function savePersonName(id){
+  const newName=document.getElementById('edit-person-name')?.value.trim();
+  if(!ready || !newName || !people.some(p=>p.id===id)) return;
+  personSettingsFor=null;
+  editDraft=null;
+  queueEdit({type:'name',id,value:newName,before:editOriginal});
+}
+
+let joinPick=null;
+function toggleAddForm(actId=null){
+  if(addFormOpen && !actId){cancelAddForm(); return;}
+  if(!addFormOpen){ pendingColor=availableColors()[0]; draftName=''; }
+  addFormOpen=true;
+  joinPick=actId;
+  render();
+  focusNameInput();
+}
+function cancelAddForm(){
+  addFormOpen=false; draftName=''; joinPick=null;
+  render();
+}
+function pickColor(c){
+  pendingColor=c;
+  document.querySelectorAll('.add-form .swatch').forEach((el,i)=>el.classList.toggle('selected',PALETTE[i]===c));
+}
+function focusNameInput(){
+  const el=document.getElementById('new-person-name');
+  if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+}
+function submitAddPerson(){
+  const name=(document.getElementById('new-person-name')?.value ?? draftName).trim();
+  if(!ready || !name) return;
+  const id='p_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  const actId=joinPick;
+  draftName=''; addFormOpen=false; joinPick=null;
+  myId=id; setStoredId(id);
+  queueEdit({type:'join',id,actId,value:{id,name,color:pendingColor}});
+  if(actId) scrollToAct(actId);
+}
+
+function toggleWant(actId){
+  if(!myId){toggleAddForm(actId); return;}
+  queueEdit({type:'pick',id:myId,actId,value:!(picks[myId]||[]).includes(actId)});
+}
+
+function openWhoModal(actId){ whoModalActId = actId; render(); }
+function closeWhoModal(){ whoModalActId = null; render(); }
+
+function openSearch(){
+  searchOpen = true; searchQuery = '';
+  render();
+  document.getElementById('search-input')?.focus();
+}
+function closeSearch(){ searchOpen = false; render(); }
+
+let mapModalOpen = false;
+let mapZoom = 1;
+function openMapModal(){
+  mapModalOpen = true;
+  mapZoom = 1;
+  render();
+}
+function closeMapModal(){
+  mapModalOpen = false;
+  render();
+}
+function zoomMapIn(){
+  mapZoom = Math.min(mapZoom + 0.5, 3);
+  const img = document.getElementById('map-modal-img');
+  if(img) img.style.width = (mapZoom*100) + '%';
+}
+function zoomMapOut(){
+  mapZoom = Math.max(mapZoom - 0.5, 1);
+  const img = document.getElementById('map-modal-img');
+  if(img) img.style.width = (mapZoom*100) + '%';
+}
+
+
+const aliases={'F-e6':'Yosuke Yukimatsu Yousuke Yukimatsu', 'A-e2':'I-800 Girls'};
+function fold(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/ø/g,'o').replace(/ł/g,'l').replace(/[^a-z0-9¥$€]/g,'');
+}
+function searchActs(query){
+  const q = fold(query);
+  if(!q) return [];
+  const results = [];
+  ['Friday','Saturday','Sunday'].forEach(day=>{
+    ACTS[day].forEach(act=>{
+      if(fold(act.name).includes(q) || fold(aliases[act.id]||'').includes(q)){
+        const stageEntry = STAGES[day].find(([sid])=>sid===act.stage);
+        results.push({day, act, stageName: stageEntry ? stageEntry[1] : ''});
+      }
+    });
+  });
+  return results;
+}
+
+function buildSearchResultsHTML(){
+  if(!searchQuery.trim()) return `<div class="none-yet">Start typing a band name…</div>`;
+  const results = searchActs(searchQuery);
+  if(results.length===0) return `<div class="none-yet">No matches.</div>`;
+  return results.map(r => `
+    <div class="who-row search-result" role="button" tabindex="0" onclick="goToSearchResult('${r.day}','${r.act.id}')">
+      <div>
+        <div style="font-weight:800;">${escapeHtml(r.act.name)}</div>
+        <div style="font-family:'Space Mono',monospace;font-size:11px;color:#075C57;font-weight:700;">${r.day} · ${escapeHtml(r.act.label)} · ${escapeHtml(r.stageName)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function onSearchInput(val){
+  searchQuery = val;
+  const el = document.getElementById('search-results');
+  if(el) el.innerHTML = buildSearchResultsHTML();
+}
+
+let searchHit=null;
+function scrollToAct(actId){
+  requestAnimationFrame(()=>{
+    const el=document.getElementById('act-'+actId);
+    el?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+  });
+}
+function goToSearchResult(day,actId){
+  currentDay=day;
+  searchOpen=false;
+  searchHit=actId;
+  render();
+  scrollToAct(actId);
+}
+function setDay(day){ currentDay=day; searchHit=null; render(); }
+function setFilter(mode){
+  filterMode=mode;
+  if(mode==='all'){highlightPersonId=null; genreFilter=null;}
+  searchHit=null;
+  render();
+}
+
+function dayBounds(day){
+  let min=Infinity,max=-Infinity;
+  ACTS[day].forEach(a=>{ if(a.s<min)min=a.s; if(a.e>max)max=a.e; });
+  if(!isFinite(min)){min=0;max=600;}
+  min = Math.floor(min/60)*60; max = Math.ceil(max/60)*60;
+  return {min,max};
+}
+
+/* ---------- long-press handling ---------- */
+// The popup only opens on release (pointerup), never while the finger is
+// still down. Opening mid-hold was what let iOS's own long-press detector
+// independently fire its copy/select menu on whatever text just appeared
+// under the still-resting finger — deferring to release removes that
+// window entirely, since there's no "finger resting on brand-new content"
+// moment left for iOS to misinterpret.
+function bindPress(el, onTap, onHold){
+  let timer = null;
+  let longHeld = false;
+  let suppressClick = false;
+  const start = e=>{
+    if(!e.isPrimary || e.button!==0) return;
+    longHeld = false;
+    timer = setTimeout(()=>{ longHeld = true; }, 480);
+  };
+  const release = ()=>{
+    if(timer) clearTimeout(timer); timer=null;
+    if(longHeld){
+      longHeld = false;
+      suppressClick = true;
+      onHold();
+    }
+  };
+  const cancel = ()=>{
+    if(timer) clearTimeout(timer); timer=null;
+    longHeld = false;
+  };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('click', (e)=>{
+    if(suppressClick){ e.preventDefault(); suppressClick=false; return; }
+    onTap();
+  });
+  el.addEventListener('contextmenu', e=>{
+    e.preventDefault();
+    // Touch browsers may fire contextmenu before the finger lifts.
+    if(e.pointerType==='mouse' || e.button===2 && !timer) onHold();
+  });
+  el.addEventListener('keydown',e=>{
+    if(e.key==='ContextMenu' || (e.shiftKey && e.key==='F10')){e.preventDefault();onHold();}
+  });
+}
+
+/* ---------- render ---------- */
+function render(){
+  const oldGrid=app.querySelector('.grid-outer');
+  const gridX=oldGrid?.scrollLeft||0, oldTop=oldGrid?.getBoundingClientRect().top;
+  const oldMap=app.querySelector('.map-modal');
+  const mapX=oldMap?.scrollLeft||0, mapY=oldMap?.scrollTop||0;
+  const oldModal=app.querySelector('.modal');
+  const modalY=oldModal?.scrollTop||0;
+  const focus=document.activeElement;
+  const focusId=focus?.id;
+  const cursor=focus?.selectionStart;
+  const end=focus?.selectionEnd;
+  document.body.className='day-'+currentDay;
+  const {min,max}=dayBounds(currentDay);
+  // 20-minute sets have a 48px slot. Keep every card within its actual slot.
+  const PX_PER_MIN=2.4;
+  const totalHeight=(max-min)*PX_PER_MIN+20;
+  let html='';
+  html += `<div class="header">
+    <div class="title-block">
+      <h1>FOGGY BISON HERD</h1>
+      <div class="sub">Outside Lands 2026 - Love Woody</div>
+    </div>
+    <button id="search-fab" onclick="openSearch()">🔍 Search bands</button>
+  </div>`;
+
+  html += `<div class="day-tabs">`;
+  ['Friday','Saturday','Sunday'].forEach(d=>{
+    html += `<div class="day-tab ${d===currentDay?'active':''}" onclick="setDay('${d}')">${d.toUpperCase()}</div>`;
+  });
+  html += `</div>`;
+
+  // identity / key panel
+  html += `<div class="panel">
+    <div class="panel-label">Who's here (${people.length})</div>
+    <div class="chip-row" id="chip-row" style="${peopleExpanded || people.length<=PEOPLE_COLLAPSE_LIMIT ? '' : 'max-height:92px;overflow:hidden;'}">`;
+  html += `<div class="add-person-btn" onclick="toggleAddForm()">+ add yourself</div>`;
+  people.forEach(p=>{
+    const txt = contrastText(p.color);
+    const hlStyle = p.id===highlightPersonId ? `box-shadow:0 0 0 2px ${p.color}, 0 0 0 4px var(--ink);` : '';
+    html += `<div class="person-chip ${p.id===myId?'me':''}" id="chip-${p.id}" style="${hlStyle}">
+      <span class="dot" style="background:${p.color};color:${txt}">${escapeHtml(initialsOf(p.name))}</span>
+      <span>${escapeHtml(p.name)}</span>
+    </div>`;
+  });
+  html += `</div>`;
+  html += `<button id="people-toggle-btn" class="people-toggle" onclick="togglePeopleExpanded()" style="display:${people.length > PEOPLE_COLLAPSE_LIMIT ? 'inline-block' : 'none'};">${peopleExpanded ? 'See less ▲' : 'See more ▾'}</button>`;
+  if(addFormOpen){
+    html += `<div class="add-form">
+      <input type="text" id="new-person-name" placeholder="Your full name (e.g. Ranger Dave)" value="${escapeHtml(draftName)}" oninput="draftName=this.value;" onkeydown="if(event.key==='Enter')submitAddPerson();" />
+      <div class="swatch-grid">`;
+    PALETTE.forEach(c=>{
+      html += `<button type="button" aria-label="Color ${c}" class="swatch ${c===pendingColor?'selected':''}" style="background:${c}" onclick="pickColor('${c}');"></button>`;
+    });
+    html += `</div>
+      ${joinPick?`<p>Join and pick ${escapeHtml(Object.values(ACTS).flat().find(a=>a.id===joinPick)?.name||'this set')}.</p>`:''}
+      <div class="form-actions">
+        <button class="save-mini" onclick="submitAddPerson()" ${ready?'':'disabled'}>Save & join</button>
+        <button class="cancel-mini" onclick="cancelAddForm()">Cancel</button>
+      </div>
+    </div>`;
+  }
+  html += `<div style="font-family:'Space Mono',monospace;font-size:10.5px;color:#075C57;margin-top:8px;opacity:0.8;">Tap a name to highlight their picks • Press &amp; hold a name to edit it, recolor, remove, or edit their picks on this device</div>`;
+  html += `</div>`;
+
+  // filter bar
+  html += `<div class="panel">
+    <div class="panel-label">View</div>
+    <div class="filter-row">
+      <div class="filter-chip ${filterMode==='all'?'on':''}" onclick="setFilter('all')">Everyone</div>
+      <div class="filter-chip ${filterMode==='mine'?'on':''}" onclick="setFilter('mine')">My picks only</div>
+      <div class="filter-chip ${filterMode==='popular'?'on':''}" onclick="setFilter('popular')">🔥 Popular (${HOT_THRESHOLD}+)</div>
+    </div>
+    <div class="panel-label" style="margin-top:12px;">Genre</div>
+    <div class="filter-row">`;
+  GENRES.forEach(g=>{
+    const on = genreFilter===g.name;
+    html += `<div class="filter-chip genre-chip ${on?'on':''}" style="${on?`background:${g.color};border-color:${g.color};color:#fff;`:`border-color:${g.color};color:${g.color};`}" onclick="toggleGenreFilter('${g.name}')">${g.name}</div>`;
+  });
+  html += `</div>
+  </div>`;
+
+  // grid
+  html += `<div class="grid-outer"><div class="grid-inner">`;
+  html += `<div class="time-col" style="height:${totalHeight+54}px;">`;
+  for(let t=min; t<=max; t+=60){
+    const top = 54 + (t-min)*PX_PER_MIN;
+    const hr = Math.floor(t/60);
+    const label12 = hr===0?'12PM':(hr+':00');
+    html += `<div class="time-label" style="top:${top}px">${label12}</div>`;
+  }
+  html += `</div>`;
+
+  STAGES[currentDay].forEach(([sid,sname])=>{
+    const acts = ACTS[currentDay].filter(a=>a.stage===sid);
+    html += `<div class="stage-col">
+      <div class="stage-head">${escapeHtml(sname)}</div>
+      <div class="stage-body" style="height:${totalHeight}px;">`;
+    acts.forEach(act=>{
+      const top = (act.s-min)*PX_PER_MIN;
+      const h = Math.max((act.e-act.s)*PX_PER_MIN-1, 1);
+      const wanters = wantersFor(act.id);
+      const iAmIn = myId && wanters.some(w=>w.id===myId);
+      const converge = wanters.length>=HOT_THRESHOLD;
+      const hlPerson = highlightPersonId ? people.find(x=>x.id===highlightPersonId) : null;
+      let cls = 'act';
+      let extraStyle = '';
+      if(iAmIn) cls += ' mine';
+      if(converge) cls += ' converge';
+      const filtered = (hlPerson && !wanters.some(w=>w.id===hlPerson.id)) ||
+        (genreFilter && act.genre!==genreFilter) || (filterMode==='mine' && !iAmIn) ||
+        (filterMode==='popular' && !converge);
+      if(filtered && act.id!==searchHit) cls+=' dimmed';
+      if(act.id===searchHit) cls+=' search-hit';
+      if(h<60) cls+=' short';
+      if(!filtered && (hlPerson || genreFilter)){
+        const color=hlPerson?.color||GENRES.find(g=>g.name===genreFilter)?.color;
+        extraStyle=`box-shadow:0 0 0 3px ${color};`;
+      }
+      const capacity=h<90?3:6;
+      const visible=wanters.length>capacity?wanters.slice(0,capacity-1):wanters;
+      const more=wanters.length-visible.length;
+      const dotHeight=wanters.length===0?0:visible.length+(more?1:0)>3?34:18;
+      const lines=Math.max(1,Math.min(8,Math.floor((h-25-dotHeight)/12.5)));
+      if(h>=90) cls+=' roomy';
+      extraStyle+='--lines:'+lines+';';
+      html += `<div class="${cls}" id="act-${act.id}" aria-pressed="${!!iAmIn}" aria-label="${escapeHtml(act.name)}, ${escapeHtml(act.label)}, ${wanters.length} going" style="top:${top}px;height:${h}px;${extraStyle}">
+        ${converge?'<span class="converge-badge">🔥</span>':''}
+        <div class="act-name">${escapeHtml(act.name)}</div>
+        <div class="act-time">${escapeHtml(act.label.replace(' PM',''))}</div>
+        <div class="act-dots">${visible.map(w=>{const t=contrastText(w.color);return `<span class="mini-dot" style="background:${w.color};color:${t}">${escapeHtml(initialsOf(w.name))}</span>`;}).join('')}${more?`<span class="more">+${more}</span>`:''}</div>
+      </div>`;
+    });
+    if(acts.length===0) html += `<div class="empty-note">no acts yet</div>`;
+    html += `</div></div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="footer-hint">Tap a band to mark it • Press &amp; hold (or right-click) to see who's going</div>`;
+
+  html += `<div class="panel" style="padding:10px;">
+    <div class="panel-label" style="margin-bottom:6px;">Festival Map · tap to zoom in</div>
+    <img src="map.jpg" alt="Outside Lands festival grounds map" onclick="openMapModal()" style="width:100%;display:block;border-radius:12px;border:2px solid var(--ink);cursor:pointer;" />
+  </div>`;
+
+  if(mapModalOpen){
+    html += `<div class="modal-bg" style="padding:10px;" onclick="if(event.target===this) closeMapModal()">
+      <div class="map-modal">
+        <img id="map-modal-img" src="map.jpg" alt="Outside Lands festival grounds map" style="width:${mapZoom*100}%;" />
+      </div>
+      <div class="map-zoom-controls">
+        <button class="map-zoom-btn" onclick="zoomMapOut()">−</button>
+        <button class="map-zoom-btn" onclick="zoomMapIn()">+</button>
+      </div>
+      <button class="map-modal-close" onclick="closeMapModal()">✕ Close</button>
+    </div>`;
+  }
+
+  if(searchOpen){
+    html += `<div class="modal-bg" onclick="if(event.target===this) closeSearch()">
+      <div class="modal">
+        <h3>Search bands</h3>
+        <input type="text" id="search-input" placeholder="Type a band name…" value="${escapeHtml(searchQuery)}" oninput="onSearchInput(this.value)" />
+        <div id="search-results">${buildSearchResultsHTML()}</div>
+        <button class="modal-close" onclick="closeSearch()">Close</button>
+      </div>
+    </div>`;
+  }
+
+  if(whoModalActId){
+    const act = ACTS[currentDay].find(a=>a.id===whoModalActId) || Object.values(ACTS).flat().find(a=>a.id===whoModalActId);
+    const wanters = wantersFor(whoModalActId);
+    html += `<div class="modal-bg" onclick="if(event.target===this) closeWhoModal()">
+      <div class="modal">
+        <h3>${act?escapeHtml(act.name):''}</h3>
+        ${act?`<p>${escapeHtml(currentDay)} · ${escapeHtml(act.label)} · ${escapeHtml(STAGES[currentDay].find(([sid])=>sid===act.stage)?.[1]||'')}</p>`:''}
+        ${wanters.length? wanters.map(w=>{const t=contrastText(w.color);return `<div class="who-row"><span class="dot" style="background:${w.color};color:${t}">${escapeHtml(initialsOf(w.name))}</span>${escapeHtml(w.name)}</div>`;}).join('') : '<div class="none-yet">Nobody has picked this yet.</div>'}
+        <button class="modal-close" onclick="closeWhoModal()">Close</button>
+      </div>
+    </div>`;
+  }
+
+  if(personSettingsFor){
+    const sp = people.find(x=>x.id===personSettingsFor);
+    if(sp){
+      html += `<div class="modal-bg" onclick="if(event.target===this) closePersonSettings()">
+        <div class="modal">
+          <h3>Edit person</h3>
+          ${sp.id !== myId
+            ? `<button class="save-mini" style="width:100%;box-sizing:border-box;background:#FF3D7F;margin-bottom:14px;" onclick="claimIdentity('${sp.id}')">✓ Edit their picks on this device</button>`
+            : `<div style="font-family:'Space Mono',monospace;font-size:11.5px;color:#075C57;margin-bottom:14px;">✓ This is already you on this device</div>`}
+          <input type="text" id="edit-person-name" value="${escapeHtml(editDraft??sp.name)}" oninput="editDraft=this.value"
+            style="width:100%;box-sizing:border-box;padding:9px 11px;border:2px solid var(--ink);border-radius:8px;font-family:'Inter';font-size:16px;margin-bottom:12px;"
+            onkeydown="if(event.key==='Enter')savePersonName('${sp.id}');" />
+          <div style="font-weight:700;font-size:12.5px;margin-bottom:7px;color:#075C57;">Color</div>
+          <div class="swatch-grid" style="margin-bottom:14px;">`;
+      PALETTE.forEach(c=>{
+        html += `<button type="button" aria-label="Color ${c}" class="swatch ${c===sp.color?'selected':''}" style="background:${c}" onclick="setPersonColor('${sp.id}','${c}')"></button>`;
+      });
+      html += `</div>
+          <div style="display:flex;gap:8px;">
+            <button class="save-mini" style="flex:1;" onclick="savePersonName('${sp.id}')">Save name</button>
+            <button class="cancel-mini" style="flex:1;color:#a33;border-color:#a33;" onclick="deletePerson('${sp.id}')">Delete</button>
+          </div>
+          <button class="modal-close" onclick="closePersonSettings()">Close</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  app.innerHTML = html;
+  const grid=app.querySelector('.grid-outer');
+  grid.scrollLeft=gridX;
+  if(oldTop<0) window.scrollBy(0,grid.getBoundingClientRect().top-oldTop);
+  const map=app.querySelector('.map-modal');
+  if(map){map.scrollLeft=mapX; map.scrollTop=mapY;}
+  const modal=app.querySelector('.modal');
+  if(modal && oldModal) modal.scrollTop=modalY;
+  const restored=focusId && document.getElementById(focusId);
+  if(restored && cursor!=null){
+    restored.focus({preventScroll:true});
+    restored.setSelectionRange(cursor,end);
+  }
+  app.querySelectorAll('.act,.person-chip,.filter-chip,.add-person-btn,.day-tab,.search-result,img[onclick]').forEach(el=>{
+    el.setAttribute('role','button');
+    el.tabIndex=0;
+  });
+  pinStageNames();
+
+  // bind press handlers after DOM is in place
+  STAGES[currentDay].forEach(([sid])=>{
+    ACTS[currentDay].filter(a=>a.stage===sid).forEach(act=>{
+      const el = document.getElementById('act-'+act.id);
+      if(el) bindPress(el, ()=>toggleWant(act.id), ()=>openWhoModal(act.id));
+    });
+  });
+  people.forEach(p=>{
+    const el = document.getElementById('chip-'+p.id);
+    if(el) bindPress(el, ()=>toggleHighlight(p.id), ()=>openPersonSettings(p.id));
+  });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function pinStageNames(){
+  const grid=app.querySelector('.grid-outer');
+  if(!grid) return;
+  const dy=Math.max(0,Math.min(grid.clientHeight-54,-grid.getBoundingClientRect().top-3));
+  grid.querySelectorAll('.stage-head').forEach(head=>head.style.transform=`translateY(${dy}px)`);
+}
+window.addEventListener('scroll',pinStageNames,{passive:true});
+app.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(searchOpen) closeSearch();
+    else if(personSettingsFor) closePersonSettings();
+    else if(mapModalOpen) closeMapModal();
+    else if(whoModalActId) closeWhoModal();
+    else if(addFormOpen) cancelAddForm();
+    return;
+  }
+  if((e.key==='Enter' || e.key===' ') && e.target.matches('[role="button"]')){
+    e.preventDefault(); e.target.click();
+  }
+});
+async function init(){
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  syncStatus();
+  render();
+  await fetchInitial();
+  connectStream();
+}
+init();
+</script>
+</body>
+</html>

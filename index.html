@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>FoggyBisonHerd</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
   .person-chip{
     display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);
     border-radius:999px;padding:5px 11px 5px 5px;cursor:pointer;font-weight:600;font-size:13px;
-    -webkit-touch-callout:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   }
   .person-chip.me{box-shadow:0 0 0 2px #FF3D7F;}
   .dot{
@@ -84,7 +84,7 @@
   .add-form{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);}
   .add-form input[type=text]{
     padding:9px 11px;border:2px solid var(--ink);border-radius:8px;font-family:'Inter';
-    font-size:15px;width:100%;max-width:280px;margin-bottom:9px;
+    font-size:16px;width:100%;max-width:280px;margin-bottom:9px;
   }
   .swatch-grid{display:flex;flex-wrap:wrap;gap:6px;max-width:340px;margin-bottom:10px;}
   .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;}
@@ -114,34 +114,34 @@
   body.day-Sunday .grid-outer{background:#2E6A17;}
 
   .grid-inner{display:flex;min-width:max-content;}
-  .time-col{width:32px;flex-shrink:0;position:relative;border-right:2px solid rgba(255,255,255,0.15);padding-top:54px;}
+  .time-col{width:32px;flex-shrink:0;position:sticky;left:0;z-index:6;background:#075C57;border-right:2px solid rgba(255,255,255,0.15);padding-top:54px;}
   .time-label{
     position:absolute;left:0;right:0;font-family:'Space Mono', monospace;font-size:9px;
     color:var(--cream);opacity:0.75;padding-left:3px;transform:translateY(-6px);
   }
-  .stage-col{width:clamp(74px, calc((100vw - 68px) / 4), 180px);flex-shrink:0;border-right:1px solid rgba(255,255,255,0.12);position:relative;}
+  .stage-col{width:clamp(68px, calc((100vw - 68px) / 4), 180px);flex-shrink:0;border-right:1px solid rgba(255,255,255,0.12);position:relative;}
   .stage-head{
     height:54px;background:var(--ink);color:#FFD23E;font-family:'Anton';font-weight:400;
     font-size:10.5px;letter-spacing:0.2px;display:flex;align-items:center;justify-content:center;
-    text-align:center;padding:3px 4px;position:sticky;top:0;z-index:5;line-height:1.08;overflow:hidden;
+    text-align:center;padding:3px 4px;position:relative;z-index:5;line-height:1.08;overflow:hidden;
   }
   .stage-body{position:relative;}
 
   .act{
     position:absolute;left:3px;right:3px;background:#FFD23E;border:2px solid var(--ink);
-    border-radius:7px;padding:4px 5px 5px;cursor:pointer;overflow:hidden;
+    border-radius:7px;padding:3px 3px 4px;cursor:pointer;overflow:hidden;
     transition:filter 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease;
-    -webkit-touch-callout:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   }
   .act:hover{filter:brightness(1.06);}
   .act.dimmed{opacity:0.25;}
   .act.mine{background:#FFE38A;box-shadow:0 0 0 3px #FF3D7F;}
   .act.converge{box-shadow:0 0 0 3px #fff, 0 0 14px 2px rgba(255,255,255,0.85);}
   .act-name{
-    font-weight:800;font-size:10px;line-height:1.15;color:var(--ink);
+    font-weight:800;font-size:10.5px;line-height:1.12;color:var(--ink);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
-  .act-time{font-family:'Space Mono', monospace;font-size:8px;color:#075C57;font-weight:700;margin-top:2px;}
+  .act-time{font-family:'Space Mono', monospace;font-size:clamp(8px,2.2vw,10px);color:#075C57;font-weight:700;margin-top:2px;line-height:1.1;white-space:nowrap;letter-spacing:-.12px;}
   .act-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;}
   .mini-dot{
     width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);
@@ -165,7 +165,7 @@
     max-width:360px;width:100%;max-height:70vh;overflow-y:auto;padding:18px;
     box-shadow:6px 6px 0 rgba(0,0,0,0.35);
   }
-  .modal, .modal *{-webkit-touch-callout:none;user-select:none;}
+  .modal, .modal *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
   .modal input, .modal input *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
   .modal h3{font-family:'Anton';font-weight:400;margin:0 0 10px;color:#075C57;font-size:19px;}
   .who-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-weight:600;font-size:14px;}
@@ -185,7 +185,7 @@
     position:fixed;top:16px;right:16px;z-index:70;background:var(--ink);color:#FFD23E;
     border:2px solid #FFD23E;border-radius:999px;padding:8px 16px;font-weight:700;
     font-family:'Space Mono',monospace;font-size:13px;cursor:pointer;
-    -webkit-touch-callout:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   }
   .map-zoom-controls{
     position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:70;
@@ -195,7 +195,7 @@
     width:46px;height:46px;border-radius:50%;background:var(--ink);color:#FFD23E;
     border:2px solid #FFD23E;font-size:22px;font-weight:700;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
-    -webkit-touch-callout:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   }
   .search-result{cursor:pointer;border-bottom:1px solid var(--line);}
   .search-result:hover{background:#f2ecd8;}
@@ -215,10 +215,39 @@
     border:2px solid #FFD23E;border-radius:999px;padding:7px 12px;font-family:'Space Mono', monospace;
     font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:10px;flex-shrink:0;white-space:nowrap;
   }
+  .time-col{background:inherit;}
+  .grid-inner{background:inherit;}
+  .person-chip{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .person-chip span:last-child{overflow-wrap:anywhere;}
+  .who-row{overflow-wrap:anywhere;}
+  .act-name{overflow-wrap:anywhere;-webkit-line-clamp:var(--lines,2);}
+  .act.roomy .act-name{font-size:11px;}
+  .act-dots .mini-dot{flex-shrink:0;}
+  .act-dots .mini-dot,.act-dots .more{white-space:nowrap;}
+  .act-dots{align-items:center;}
+  .act.short{padding:2px 3px;}
+  .act.short .act-name{-webkit-line-clamp:1;}
+  .act.short .act-time{font-size:8px;margin-top:1px;}
+  .act.short .act-dots{margin-top:1px;}
+  .act.short .mini-dot{width:12px;height:12px;}
+  .act.converge .act-name{padding-right:11px;}
+  .act.search-hit{outline:3px solid white;outline-offset:-3px;opacity:1;}
+  .act-dots .more{color:var(--ink);font-size:10px;font-weight:800;line-height:14px;}
+  .grid-outer{scroll-padding-left:34px;}
+  .day-tabs,.act,.person-chip,.filter-chip,.swatch{touch-action:manipulation;}
+  .filter-chip.genre-chip{color:var(--ink)!important;}
+  .filter-chip.genre-chip.on{color:white!important;background:#075C57!important;}
+  .sync-banner{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:100;max-width:93vw;width:max-content;pointer-events:none;}
+  .sync-banner button{cursor:pointer;pointer-events:auto;}
+  .save-mini:disabled{opacity:.6;cursor:wait;}
+  .swatch{padding:0;flex:none;}
+  [role="button"]:focus-visible,.swatch:focus-visible{outline:3px solid #2984db;outline-offset:1px;}
+  @media (max-width:359px){.title-block h1{font-size:15px;} #search-fab{font-size:10px;padding:6px 8px;}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><div class="loading">loading FoggyBisonHerd…</div></div>
+<div class="sync-banner" id="status" role="status" aria-live="polite" hidden></div>
+<div class="wrap" id="app"></div>
 
 <script>
 /* ---------- color palette (up to 30 distinguishable colors) ---------- */
@@ -260,9 +289,9 @@ function A(day,stage,name,h1,m1,h2,m2,id,genre){
 }
 
 const STAGES = {
-  Friday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','Soma'],['dolores',"Hot Goth GF @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
-  Saturday: [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','Soma'],['dolores',"Oasis @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
-  Sunday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','Soma'],['dolores',"Polyglamorous @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']]
+  Friday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Hot Goth GF @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
+  Saturday: [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Oasis @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']],
+  Sunday:   [['lands-end','Lands End'],['twin-peaks','Twin Peaks'],['sutro','Sutro'],['panhandle','Panhandle'],['soma','SOMA'],['dolores',"Polyglamorous @ Dolores'"],['duboce','Duboce Triangle'],['cocktail','Cocktail Magic']]
 };
 
 const ACTS = {
@@ -296,14 +325,14 @@ Friday: [
   A('Friday','panhandle','Billie Marten',4,25,5,5,'d4','Folk/Country'),
   A('Friday','panhandle','Goldie Boutilier',6,0,6,40,'d5','Pop'),
   A('Friday','panhandle','Dylan Brady',7,35,8,20,'d6','Electronic'),
-  A('Friday','panhandle','Odd Mob & Omnom present Hyperbeam',8,25,9,55,'d7','Electronic'),
 
   A('Friday','soma','Vertigo',12,0,12,55,'e1','Electronic'),
   A('Friday','soma','Luke Alessi',12,55,2,25,'e2','Electronic'),
   A('Friday','soma','Tobiahs',2,25,3,55,'e3','Electronic'),
   A('Friday','soma','MPH',3,55,5,25,'e4','Electronic'),
-  A('Friday','soma','Ki/Ki',5,25,6,55,'e5','Electronic'),
-  A('Friday','soma','Yøsuke Yukimatsu',6,55,8,25,'e6','Electronic'),
+  A('Friday','soma','KI/KI',5,25,6,55,'e5','Electronic'),
+  A('Friday','soma','¥ØU$UK€ ¥UK1MAT$U',6,55,8,25,'e6','Electronic'),
+  A('Friday','soma','Odd Mob & Omnom present Hyperbeam',8,25,9,55,'d7','Electronic'),
 
   A('Friday','dolores','DJ Erinyes',12,30,1,15,'f1','Electronic'),
   A('Friday','dolores','DJ Dolomedes',1,15,2,0,'f2','Electronic'),
@@ -326,7 +355,7 @@ Friday: [
   A('Friday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
   A('Friday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
   A('Friday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
-  A('Friday','cocktail','Open Mic — Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Friday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
   A('Friday','cocktail','Bootie Mashup: Diva Pop w/ DJ Tyme',5,5,6,5,'h5','Electronic'),
   A('Friday','cocktail','The Emo Night Tour',6,20,7,20,'h6','Electronic'),
 ],
@@ -351,7 +380,7 @@ Saturday: [
   A('Saturday','sutro','Sienna Spiro',3,5,3,50,'c3','R&B'),
   A('Saturday','sutro','Yard Act',4,20,5,5,'c4','Rock'),
   A('Saturday','sutro','Snow Strippers',5,35,6,20,'c5','Electronic'),
-  A('Saturday','sutro',"It's Murph",6,50,8,0,'c6','Rock'),
+  A('Saturday','sutro',"It's Murph",6,50,8,0,'c6','Electronic'),
   A('Saturday','sutro','PinkPantheress',8,45,9,45,'c7','Pop'),
 
   A('Saturday','panhandle','Ryman',12,0,12,30,'d1','Folk/Country'),
@@ -362,14 +391,14 @@ Saturday: [
   A('Saturday','panhandle','DJ Trixie Mattel',7,20,8,5,'d6','Electronic'),
 
   A('Saturday','soma','Bad Juuju',12,35,1,55,'e1','Electronic'),
-  A('Saturday','soma','I-800 Girls',1,55,3,25,'e2','Electronic'),
+  A('Saturday','soma','1-800 Girls',1,55,3,25,'e2','Electronic'),
   A('Saturday','soma','Camoufly',3,25,4,55,'e3','Electronic'),
   A('Saturday','soma','Sultan + Shepard',4,55,6,25,'e4','Electronic'),
   A('Saturday','soma','Ben Böhmer',6,40,8,10,'e5','Electronic'),
   A('Saturday','soma','Lane 8',8,25,9,55,'e6','Electronic'),
 
   A('Saturday','dolores','Oasis DJ Set: Beverly Chills',12,30,1,15,'f1','Electronic'),
-  A('Saturday','dolores',"Out Tonight: Musical Singalong feat. D'Arcy Drollinger",1,15,2,15,'f2','Electronic'),
+  A('Saturday','dolores',"Out Tonight: A Musical Singalong feat. D'Arcy Drollinger",1,15,2,15,'f2','Electronic'),
   A('Saturday','dolores','Reparations w/ Nicki Jizz feat. Kori King',3,15,4,45,'f3','Electronic'),
   A('Saturday','dolores','Oasis DJ Set: DJ Ion the Prize',4,45,5,45,'f4','Electronic'),
   A('Saturday','dolores','Princess w/ Tito Soto feat. Lydia B Kollins',5,45,7,15,'f5','Electronic'),
@@ -385,7 +414,7 @@ Saturday: [
   A('Saturday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
   A('Saturday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
   A('Saturday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
-  A('Saturday','cocktail','Open Mic — Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Saturday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
   A('Saturday','cocktail','Bootie Mashup: Hip Hop Fuego w/ DJ Airsun',5,5,6,5,'h5','Electronic'),
   A('Saturday','cocktail','Electric Feels',6,20,7,20,'h6','Electronic'),
 ],
@@ -406,6 +435,7 @@ Sunday: [
   A('Sunday','twin-peaks','Baby Keem',8,40,9,55,'b6','Rap'),
 
   A('Sunday','sutro','Death Cab for Cutie',12,40,1,30,'c1','Rock'),
+  A('Sunday','sutro','Marlon Funaki',1,50,2,30,'c7','Rock'),
   A('Sunday','sutro','Momma',3,0,3,45,'c2','Rock'),
   A('Sunday','sutro','Kingfishr',4,15,5,5,'c3','Folk/Country'),
   A('Sunday','sutro','The Temper Trap',5,35,6,25,'c4','Rock'),
@@ -444,7 +474,7 @@ Sunday: [
   A('Sunday','cocktail','Bingo Loco',12,30,1,15,'h1','Electronic'),
   A('Sunday','cocktail','Bingo Loco',1,40,2,25,'h2','Electronic'),
   A('Sunday','cocktail','Bingo Loco',2,50,3,35,'h3','Electronic'),
-  A('Sunday','cocktail','Open Mic — Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
+  A('Sunday','cocktail','Open Mic hosted by Rainbow Girls',4,5,4,50,'h4','Folk/Country'),
   A('Sunday','cocktail','Aidan Corcoran',5,15,5,45,'h5','Pop'),
   A('Sunday','cocktail','Help Me Lose My Mind: UK Garage & House w/ MPHD',6,0,7,0,'h6','Electronic'),
 ]
@@ -468,7 +498,7 @@ const app = document.getElementById('app');
 /* ---------- firebase realtime database ---------- */
 const FB_URL = 'https://foggy-bison-herd-default-rtdb.firebaseio.com'.replace(/\/+$/,'');
 const DATA_NODE = '/foggybisonherd-data';
-let pendingRemoteData = null;
+
 
 const LS_KEY = 'fbh-my-id';
 // identity lives ONLY in this browser's localStorage — private to this device.
@@ -490,79 +520,224 @@ function clearStoredId(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){ /* ignore */ }
 }
 
-async function fetchInitial(){
-  try{
-    const res = await fetch(FB_URL + DATA_NODE + '.json');
-    const d = await res.json();
-    if(d){ people = d.people||[]; picks = d.picks||{}; }
-  }catch(e){ console.error('initial load failed', e); }
-}
+const dataURL = FB_URL + DATA_NODE + '.json';
+let base = {people:[], picks:{}};
+let ready = false, writing = false, fetching = false, retryTimer = 0, refreshTimer = 0;
+let revision = 0, retries = 0, live = false, issue = '', currentWrite = null;
+const pending = [];
+let editConflict=false;
+function acknowledgeConflict(){ editConflict=false; syncStatus(); }
 
-async function saveData(){
-  const payload = {people,picks};
-  const ok = await retryPut(payload);
-  syncOk = ok;
-  if(!ok) scheduleSyncRetry(payload);
-  render();
-  return ok;
-}
-
-// retries a firebase write a few times with backoff; returns true/false
-async function retryPut(payload, attempts=3){
-  for(let i=0;i<attempts;i++){
-    try{
-      const res = await fetch(FB_URL + DATA_NODE + '.json', {
-        method:'PUT',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(payload)
-      });
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      return true;
-    }catch(e){
-      console.error('save attempt '+(i+1)+' failed', e);
-      if(i < attempts-1) await new Promise(r=>setTimeout(r, 700*(i+1)));
-    }
+// Reject malformed data before using it in HTML or writing it back.
+// Empty collections disappear in Firebase. Keep any existing extra fields.
+function snapshot(value){
+  if(value===null) value = {};
+  const validId = x=>typeof x==='string' && /^[a-zA-Z0-9_-]+$/.test(x) && !(x in Object.prototype);
+  const record = x=>x && typeof x==='object' && !Array.isArray(x);
+  const {people=[], picks={}} = value;
+  if(!record(value) || !Array.isArray(people) || !record(picks) ||
+     people.some(p=>!record(p) || !validId(p.id) || typeof p.name!=='string' || !p.name.trim() ||
+        typeof p.color!=='string' || !/^#[0-9a-f]{6}$/i.test(p.color)) ||
+     new Set(people.map(p=>p.id)).size !== people.length ||
+     Object.entries(picks).some(([id,list])=>!validId(id) || !Array.isArray(list) || list.some(x=>typeof x!=='string'))){
+    throw Error('Unexpected crew data');
   }
-  return false;
+  return {...value,people,picks};
 }
 
-// if a save still fails after retries, keep trying quietly in the background
-let syncOk = true;
-let syncRetryTimer = null;
-function scheduleSyncRetry(payload){
-  if(syncRetryTimer) clearTimeout(syncRetryTimer);
-  syncRetryTimer = setTimeout(async ()=>{
-    const ok = await retryPut(payload);
-    syncOk = ok;
-    if(!ok){ scheduleSyncRetry(payload); }
-    render();
-  }, 5000);
+// An action records the intended result, never a snapshot of the whole crew.
+// Replaying an action after a lost reply must be safe.
+function applyAction(data, action){
+  const {id, type, value, actId} = action;
+  const person = data.people.find(p=>p.id===id);
+  if(type==='join'){
+    if(person) return false;
+    data.people.push({...value});
+    if(actId) data.picks[id]=[actId];
+    return true;
+  }
+  if(!person) return false;  // another device removed this person
+  if(type==='remove'){
+    data.people = data.people.filter(p=>p.id!==id);
+    delete data.picks[id];
+  }else if(type==='pick'){
+    const ids = new Set(data.picks[id] || []);
+    if(ids.has(actId)===value) return false;
+    if(value) ids.add(actId); else ids.delete(actId);
+    if(ids.size) data.picks[id]=[...ids]; else delete data.picks[id];
+  }else if(type==='name' || type==='color'){
+    if(person[type]===value) return false;
+    person[type]=value;
+  }else throw Error('Unexpected edit');
+  return true;
 }
 
-// live push updates via Firebase's SSE stream (no polling needed)
+function syncStatus(){
+  let msg = '';
+  if(!ready) msg = issue || 'Loading crew. You can browse the lineup now.';
+  else if(issue) msg = issue;
+  else if(pending.length) msg = 'Saving changes. Keep this page open.';
+  else if(editConflict) msg = 'Another phone edited this profile first. Review its changes before editing again.';
+  else if(!live && window.EventSource) msg = 'Reconnecting to live updates…';
+  const el = document.getElementById('status');
+  el.hidden = !msg;
+  const action=issue?' <button onclick="retryNow()">Retry</button>':
+    editConflict && !pending.length?' <button onclick="acknowledgeConflict()">OK</button>':'';
+  el.innerHTML = msg ? escapeHtml(msg)+action : '';
+}
+
+function rebuild(force=false){
+  const next = JSON.parse(JSON.stringify(base));
+  pending.forEach(action=>applyAction(next, action));
+  people = next.people; picks = next.picks;
+  const missing = id=>id && !people.some(p=>p.id===id);
+  if(missing(myId)){ myId=null; clearStoredId(); }
+  if(missing(highlightPersonId)) highlightPersonId=null;
+  if(missing(personSettingsFor)){ personSettingsFor=null; editDraft=null; force=true; }
+  syncStatus();
+  // Keep the actual input node alive so phone keyboards and selections survive.
+  if(!force && (searchOpen || addFormOpen || personSettingsFor || mapModalOpen)) return;
+  render();
+}
+
+async function request(options){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),10000);
+  try{
+    const res = await fetch(dataURL, {...options, cache:'no-store', signal:controller.signal});
+    if(res.status===412 && options.method==='PUT') return null;
+    if(!res.ok) throw Error('Database returned '+res.status);
+    if(options.method==='PUT') return true;
+    const etag = res.headers.get('ETag');
+    if(!etag || etag==='*') throw Error('Missing version token');
+    return {data:snapshot(await res.json()),etag};
+  }finally{ clearTimeout(timeout); }
+}
+const readLatest = ()=>request({headers:{'X-Firebase-ETag':'true'}});
+
+async function fetchInitial(){
+  if(fetching) return;
+  fetching=true;
+  clearTimeout(refreshTimer);
+  const start = revision;
+  try{
+    const {data}=await readLatest();
+    if(revision!==start) return; // a more recent stream or save already arrived
+    const first = !ready;
+    base=data;
+    revision++;
+    ready=true;
+    if(first) myId=getStoredId();
+    if(!pending.length) issue='';
+    rebuild(first);
+  }catch(e){
+    console.warn('Crew refresh failed',e);
+    if(!ready) issue='Could not load the crew. Edits are paused until it is safe to save.';
+    else if(!pending.length) issue='Could not refresh the crew. Trying again.';
+    syncStatus();
+    refreshTimer=setTimeout(fetchInitial,5000);
+  }finally{ fetching=false; }
+}
+
+function queueEdit(action){
+  if(!ready) return;
+  const key = a=>a.type+':'+a.id+':'+(a.actId||'');
+  // Collapse repeated edits waiting behind an in-flight change.
+  const stale=pending.findIndex(a=>a!==currentWrite && key(a)===key(action));
+  if(stale>=0){
+    action.before=pending[stale].before;
+    pending.splice(stale,1);
+  }
+  pending.push(action);
+  rebuild(true);
+  if(!retryTimer) flush();
+}
+
+async function flush(){
+  if(!ready || writing || !pending.length) return;
+  writing=true;
+  let conflicts=0;
+  try{
+    while(pending.length){
+      currentWrite=pending[0];
+      const start=revision;
+      const {data,etag}=await readLatest();
+      const person=data.people.find(p=>p.id===currentWrite.id);
+      const field=currentWrite.type;
+      const conflict=person && (field==='name' || field==='color') &&
+        person[field]!==currentWrite.before && person[field]!==currentWrite.value;
+      if(conflict) editConflict=true;
+      const changed=!conflict && applyAction(data,currentWrite);
+      if(changed){
+        const ok=await request({method:'PUT', headers:{'Content-Type':'application/json','If-Match':etag},
+          body:JSON.stringify(data)});
+        if(!ok){
+          // HTTP 412 means a friend saved between our read and write.
+          // Re-read and apply only this action to that latest value.
+          if(++conflicts>5) throw Error('Crew is busy');
+          await new Promise(resolve=>setTimeout(resolve,50+Math.random()*180));
+          continue;
+        }
+      }
+      if(revision===start){ base=data; revision++; }
+      else {
+        // An event may be our acknowledgement or a newer edit. Reconcile
+        // from the server instead of overwriting it with the outgoing body.
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(fetchInitial,100);
+      }
+      pending.shift();
+      currentWrite=null;
+      retries=0;
+      conflicts=0;
+      issue='';
+      rebuild();
+    }
+  }catch(e){
+    console.warn('Save delayed',e);
+    issue='Changes are waiting to sync. Keep this page open while we retry.';
+    retryTimer=setTimeout(()=>{retryTimer=0; flush();},Math.min(15000,1000*2**retries++));
+    syncStatus();
+  }finally{ writing=false; currentWrite=null; }
+}
+function retryNow(){
+  clearTimeout(retryTimer); retryTimer=0;
+  if(ready && pending.length) flush(); else fetchInitial();
+}
+window.addEventListener('online',retryNow);
+window.addEventListener('beforeunload',e=>{
+  if(pending.length){e.preventDefault(); e.returnValue='';}
+});
+
 let streamRetryDelay = 2000;
 function connectStream(){
-  let es;
-  try{ es = new EventSource(FB_URL + DATA_NODE + '.json'); }
-  catch(e){ console.error('live stream unsupported in this browser', e); return; }
-
-  const applyIncoming = (raw)=>{
-    let msg;
-    try{ msg = JSON.parse(raw); }catch(e){ return; }
-    const d = msg.data;
-    if(d===null || d===undefined) return; // ignore empty/cleared node rather than wiping the view
-    if(addFormOpen){ pendingRemoteData = d; return; } // don't clobber someone mid-typing
-    people = d.people||[]; picks = d.picks||{};
-    streamRetryDelay = 2000;
-    render();
-  };
-
-  es.addEventListener('put', (e)=> applyIncoming(e.data));
-  es.addEventListener('patch', ()=>{ fetchInitial().then(render); });
-  es.onerror = ()=>{
-    es.close();
-    setTimeout(connectStream, streamRetryDelay);
-    streamRetryDelay = Math.min(streamRetryDelay*1.5, 15000);
+  if(!window.EventSource){
+    setInterval(fetchInitial,15000);
+    return;
+  }
+  const es = new EventSource(dataURL);
+  es.addEventListener('put',e=>{
+    try{
+      const msg=JSON.parse(e.data);
+      if(!ready || msg.path!=='/'){fetchInitial(); return;}
+      const data=snapshot(msg.data);
+      live=true;
+      streamRetryDelay=2000;
+      if(!pending.length) issue='';
+      base=data;
+      revision++;
+      rebuild();
+    }catch(err){
+      live=false;
+      syncStatus();
+      fetchInitial();
+    }
+  });
+  es.addEventListener('patch',fetchInitial);
+  es.onerror=()=>{
+    es.close(); live=false; syncStatus();
+    setTimeout(connectStream,streamRetryDelay);
+    streamRetryDelay=Math.min(streamRetryDelay*1.5,15000);
   };
 }
 
@@ -587,111 +762,86 @@ let genreFilter = null;
 let peopleExpanded = false;
 function togglePeopleExpanded(){ peopleExpanded = !peopleExpanded; render(); }
 function toggleHighlight(id){
-  highlightPersonId = (highlightPersonId === id) ? null : id;
-  genreFilter = null;
+  searchHit=null;
+  highlightPersonId=(highlightPersonId===id)?null:id;
   render();
 }
 function toggleGenreFilter(g){
-  genreFilter = (genreFilter === g) ? null : g;
-  highlightPersonId = null;
+  searchHit=null;
+  genreFilter=(genreFilter===g)?null:g;
   render();
 }
-async function setPersonColor(id, color){
-  const p = people.find(x=>x.id===id);
-  if(!p) return;
-  p.color = color;
-  render();
-  saveData();
+function setPersonColor(id,color){
+  if(!ready || !people.some(x=>x.id===id)) return;
+  queueEdit({type:'color',id,value:color,before:people.find(p=>p.id===id).color});
 }
 
 function deletePerson(id){
-  const p = people.find(x=>x.id===id);
-  if(!p) return;
-  const ok = confirm(`Remove ${p.name} and all their picks? This can't be undone.`);
-  if(!ok) return;
-  people = people.filter(x=>x.id!==id);
-  delete picks[id];
-  if(myId===id){
-    myId = null;
-    clearStoredId();
-  }
-  if(highlightPersonId===id) highlightPersonId = null;
-  if(personSettingsFor===id) personSettingsFor = null;
-  render();
-  saveData();
+  const p=people.find(x=>x.id===id);
+  if(!ready || !p || !confirm(`Remove ${p.name} and all their picks? This can't be undone.`)) return;
+  personSettingsFor=null;
+  editDraft=null;
+  queueEdit({type:'remove',id});
 }
 
-let personSettingsFor = null;
-function openPersonSettings(id){ personSettingsFor = id; render(); }
+let personSettingsFor=null;
+let editDraft=null, editOriginal=null;
+function openPersonSettings(id){
+  personSettingsFor=id;
+  editDraft=null;
+  editOriginal=people.find(p=>p.id===id)?.name;
+  render();
+}
 function claimIdentity(id){
-  myId = id;
+  if(!people.some(p=>p.id===id)) return;
+  myId=id;
   setStoredId(id);
-  personSettingsFor = null;
-  render();
+  closePersonSettings();
 }
-function closePersonSettings(){ personSettingsFor = null; render(); }
-async function savePersonName(id){
-  const input = document.getElementById('edit-person-name');
-  const newName = (input ? input.value : '').trim();
-  if(!newName) return;
-  const p = people.find(x=>x.id===id);
-  if(!p) return;
-  p.name = newName;
-  personSettingsFor = null;
-  render();
-  saveData();
+function closePersonSettings(){ personSettingsFor=null; editDraft=null; render(); }
+function savePersonName(id){
+  const newName=document.getElementById('edit-person-name')?.value.trim();
+  if(!ready || !newName || !people.some(p=>p.id===id)) return;
+  personSettingsFor=null;
+  editDraft=null;
+  queueEdit({type:'name',id,value:newName,before:editOriginal});
 }
 
-function toggleAddForm(){
-  addFormOpen = !addFormOpen;
-  pendingColor = availableColors()[0] || PALETTE[0];
-  draftName = '';
+let joinPick=null;
+function toggleAddForm(actId=null){
+  if(addFormOpen && !actId){cancelAddForm(); return;}
+  if(!addFormOpen){ pendingColor=availableColors()[0]; draftName=''; }
+  addFormOpen=true;
+  joinPick=actId;
   render();
   focusNameInput();
 }
 function cancelAddForm(){
-  addFormOpen = false; draftName='';
-  if(pendingRemoteData){ people = pendingRemoteData.people||[]; picks = pendingRemoteData.picks||{}; pendingRemoteData = null; }
+  addFormOpen=false; draftName=''; joinPick=null;
   render();
 }
 function pickColor(c){
-  const el = document.getElementById('new-person-name');
-  if(el) draftName = el.value;
-  pendingColor = c;
-  render();
-  focusNameInput();
+  pendingColor=c;
+  document.querySelectorAll('.add-form .swatch').forEach((el,i)=>el.classList.toggle('selected',PALETTE[i]===c));
 }
 function focusNameInput(){
-  if(!addFormOpen) return;
-  setTimeout(()=>{
-    const el = document.getElementById('new-person-name');
-    if(el){ el.focus(); const p = el.value.length; el.setSelectionRange(p,p); }
-  }, 20);
+  const el=document.getElementById('new-person-name');
+  if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+}
+function submitAddPerson(){
+  const name=(document.getElementById('new-person-name')?.value ?? draftName).trim();
+  if(!ready || !name) return;
+  const id='p_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  const actId=joinPick;
+  draftName=''; addFormOpen=false; joinPick=null;
+  myId=id; setStoredId(id);
+  queueEdit({type:'join',id,actId,value:{id,name,color:pendingColor}});
+  if(actId) scrollToAct(actId);
 }
 
-async function submitAddPerson(){
-  const input = document.getElementById('new-person-name');
-  const name = (input ? input.value : draftName).trim();
-  if(!name) return;
-  const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
-  people.push({id, name, color: pendingColor});
-  picks[id] = [];
-  draftName = '';
-  myId = id;
-  addFormOpen = false;
-  pendingRemoteData = null;
-  setStoredId(id);
-  render();       // instant feedback
-  saveData();      // background
-}
-
-async function toggleWant(actId){
-  if(!myId){ toggleAddForm(); return; }
-  const set = new Set(picks[myId]||[]);
-  if(set.has(actId)) set.delete(actId); else set.add(actId);
-  picks[myId] = Array.from(set);
-  render();       // instant feedback
-  saveData();      // saves + retries in the background, re-renders only if sync status changes
+function toggleWant(actId){
+  if(!myId){toggleAddForm(actId); return;}
+  queueEdit({type:'pick',id:myId,actId,value:!(picks[myId]||[]).includes(actId)});
 }
 
 function openWhoModal(actId){ whoModalActId = actId; render(); }
@@ -700,7 +850,7 @@ function closeWhoModal(){ whoModalActId = null; render(); }
 function openSearch(){
   searchOpen = true; searchQuery = '';
   render();
-  setTimeout(()=>{ const el = document.getElementById('search-input'); if(el) el.focus(); }, 30);
+  document.getElementById('search-input')?.focus();
 }
 function closeSearch(){ searchOpen = false; render(); }
 
@@ -727,19 +877,24 @@ function zoomMapOut(){
 }
 
 
+const aliases={'F-e6':'Yosuke Yukimatsu Yousuke Yukimatsu', 'A-e2':'I-800 Girls'};
+function fold(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/ø/g,'o').replace(/ł/g,'l').replace(/[^a-z0-9¥$€]/g,'');
+}
 function searchActs(query){
-  const q = query.trim().toLowerCase();
+  const q = fold(query);
   if(!q) return [];
   const results = [];
   ['Friday','Saturday','Sunday'].forEach(day=>{
     ACTS[day].forEach(act=>{
-      if(act.name.toLowerCase().includes(q)){
+      if(fold(act.name).includes(q) || fold(aliases[act.id]||'').includes(q)){
         const stageEntry = STAGES[day].find(([sid])=>sid===act.stage);
         results.push({day, act, stageName: stageEntry ? stageEntry[1] : ''});
       }
     });
   });
-  return results.slice(0, 10);
+  return results;
 }
 
 function buildSearchResultsHTML(){
@@ -747,7 +902,7 @@ function buildSearchResultsHTML(){
   const results = searchActs(searchQuery);
   if(results.length===0) return `<div class="none-yet">No matches.</div>`;
   return results.map(r => `
-    <div class="who-row search-result" onclick="goToSearchResult('${r.day}','${r.act.id}')">
+    <div class="who-row search-result" role="button" tabindex="0" onclick="goToSearchResult('${r.day}','${r.act.id}')">
       <div>
         <div style="font-weight:800;">${escapeHtml(r.act.name)}</div>
         <div style="font-family:'Space Mono',monospace;font-size:11px;color:#075C57;font-weight:700;">${r.day} · ${escapeHtml(r.act.label)} · ${escapeHtml(r.stageName)}</div>
@@ -761,19 +916,27 @@ function onSearchInput(val){
   if(el) el.innerHTML = buildSearchResultsHTML();
 }
 
-function goToSearchResult(day, actId){
-  currentDay = day;
-  searchOpen = false;
-  render();
-  setTimeout(()=>{
-    const el = document.getElementById('act-'+actId);
-    if(el) el.scrollIntoView({block:'center', behavior:'smooth'});
-  }, 60);
+let searchHit=null;
+function scrollToAct(actId){
+  requestAnimationFrame(()=>{
+    const el=document.getElementById('act-'+actId);
+    el?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+  });
 }
-
-
-function setDay(day){ currentDay = day; render(); }
-function setFilter(mode){ filterMode = mode; highlightPersonId = null; genreFilter = null; render(); }
+function goToSearchResult(day,actId){
+  currentDay=day;
+  searchOpen=false;
+  searchHit=actId;
+  render();
+  scrollToAct(actId);
+}
+function setDay(day){ currentDay=day; searchHit=null; render(); }
+function setFilter(mode){
+  filterMode=mode;
+  if(mode==='all'){highlightPersonId=null; genreFilter=null;}
+  searchHit=null;
+  render();
+}
 
 function dayBounds(day){
   let min=Infinity,max=-Infinity;
@@ -794,12 +957,13 @@ function bindPress(el, onTap, onHold){
   let timer = null;
   let longHeld = false;
   let suppressClick = false;
-  const start = ()=>{
+  const start = e=>{
+    if(!e.isPrimary || e.button!==0) return;
     longHeld = false;
     timer = setTimeout(()=>{ longHeld = true; }, 480);
   };
   const release = ()=>{
-    if(timer) clearTimeout(timer);
+    if(timer) clearTimeout(timer); timer=null;
     if(longHeld){
       longHeld = false;
       suppressClick = true;
@@ -807,7 +971,7 @@ function bindPress(el, onTap, onHold){
     }
   };
   const cancel = ()=>{
-    if(timer) clearTimeout(timer);
+    if(timer) clearTimeout(timer); timer=null;
     longHeld = false;
   };
   el.addEventListener('pointerdown', start);
@@ -818,20 +982,34 @@ function bindPress(el, onTap, onHold){
     if(suppressClick){ e.preventDefault(); suppressClick=false; return; }
     onTap();
   });
-  el.addEventListener('contextmenu', (e)=>{ e.preventDefault(); onHold(); });
+  el.addEventListener('contextmenu', e=>{
+    e.preventDefault();
+    // Touch browsers may fire contextmenu before the finger lifts.
+    if(e.pointerType==='mouse' || e.button===2 && !timer) onHold();
+  });
+  el.addEventListener('keydown',e=>{
+    if(e.key==='ContextMenu' || (e.shiftKey && e.key==='F10')){e.preventDefault();onHold();}
+  });
 }
 
 /* ---------- render ---------- */
 function render(){
-  document.body.className = 'day-' + currentDay;
-  const {min,max} = dayBounds(currentDay);
-  const PX_PER_MIN = 1.35;
-  const totalHeight = (max-min)*PX_PER_MIN + 20;
-
-  let html = '';
-  if(!syncOk){
-    html += `<div class="sync-banner">⚠ Couldn't sync your last change — retrying in the background. Keep this page open.</div>`;
-  }
+  const oldGrid=app.querySelector('.grid-outer');
+  const gridX=oldGrid?.scrollLeft||0, oldTop=oldGrid?.getBoundingClientRect().top;
+  const oldMap=app.querySelector('.map-modal');
+  const mapX=oldMap?.scrollLeft||0, mapY=oldMap?.scrollTop||0;
+  const oldModal=app.querySelector('.modal');
+  const modalY=oldModal?.scrollTop||0;
+  const focus=document.activeElement;
+  const focusId=focus?.id;
+  const cursor=focus?.selectionStart;
+  const end=focus?.selectionEnd;
+  document.body.className='day-'+currentDay;
+  const {min,max}=dayBounds(currentDay);
+  // 20-minute sets have a 48px slot. Keep every card within its actual slot.
+  const PX_PER_MIN=2.4;
+  const totalHeight=(max-min)*PX_PER_MIN+20;
+  let html='';
   html += `<div class="header">
     <div class="title-block">
       <h1>FOGGY BISON HERD</h1>
@@ -849,13 +1027,13 @@ function render(){
   // identity / key panel
   html += `<div class="panel">
     <div class="panel-label">Who's here (${people.length})</div>
-    <div class="chip-row" id="chip-row" style="${peopleExpanded ? '' : 'max-height:92px;overflow:hidden;'}">`;
+    <div class="chip-row" id="chip-row" style="${peopleExpanded || people.length<=PEOPLE_COLLAPSE_LIMIT ? '' : 'max-height:92px;overflow:hidden;'}">`;
   html += `<div class="add-person-btn" onclick="toggleAddForm()">+ add yourself</div>`;
   people.forEach(p=>{
     const txt = contrastText(p.color);
     const hlStyle = p.id===highlightPersonId ? `box-shadow:0 0 0 2px ${p.color}, 0 0 0 4px var(--ink);` : '';
     html += `<div class="person-chip ${p.id===myId?'me':''}" id="chip-${p.id}" style="${hlStyle}">
-      <span class="dot" style="background:${p.color};color:${txt}">${initialsOf(p.name)}</span>
+      <span class="dot" style="background:${p.color};color:${txt}">${escapeHtml(initialsOf(p.name))}</span>
       <span>${escapeHtml(p.name)}</span>
     </div>`;
   });
@@ -866,11 +1044,12 @@ function render(){
       <input type="text" id="new-person-name" placeholder="Your full name (e.g. Ranger Dave)" value="${escapeHtml(draftName)}" oninput="draftName=this.value;" onkeydown="if(event.key==='Enter')submitAddPerson();" />
       <div class="swatch-grid">`;
     PALETTE.forEach(c=>{
-      html += `<div class="swatch ${c===pendingColor?'selected':''}" style="background:${c}" onclick="pickColor('${c}');"></div>`;
+      html += `<button type="button" aria-label="Color ${c}" class="swatch ${c===pendingColor?'selected':''}" style="background:${c}" onclick="pickColor('${c}');"></button>`;
     });
     html += `</div>
+      ${joinPick?`<p>Join and pick ${escapeHtml(Object.values(ACTS).flat().find(a=>a.id===joinPick)?.name||'this set')}.</p>`:''}
       <div class="form-actions">
-        <button class="save-mini" onclick="submitAddPerson()">Save & join</button>
+        <button class="save-mini" onclick="submitAddPerson()" ${ready?'':'disabled'}>Save & join</button>
         <button class="cancel-mini" onclick="cancelAddForm()">Cancel</button>
       </div>
     </div>`;
@@ -913,7 +1092,7 @@ function render(){
       <div class="stage-body" style="height:${totalHeight}px;">`;
     acts.forEach(act=>{
       const top = (act.s-min)*PX_PER_MIN;
-      const h = Math.max((act.e-act.s)*PX_PER_MIN, 64);
+      const h = Math.max((act.e-act.s)*PX_PER_MIN-1, 1);
       const wanters = wantersFor(act.id);
       const iAmIn = myId && wanters.some(w=>w.id===myId);
       const converge = wanters.length>=HOT_THRESHOLD;
@@ -922,25 +1101,28 @@ function render(){
       let extraStyle = '';
       if(iAmIn) cls += ' mine';
       if(converge) cls += ' converge';
-      if(hlPerson){
-        const hlWanted = wanters.some(w=>w.id===hlPerson.id);
-        if(!hlWanted) cls += ' dimmed';
-        else extraStyle = `box-shadow:0 0 0 3px ${hlPerson.color}, 0 0 10px 1px ${hlPerson.color}99;`;
-      } else if(genreFilter){
-        if(act.genre !== genreFilter) cls += ' dimmed';
-        else{
-          const gc = (GENRES.find(g=>g.name===genreFilter)||{}).color || '#FFD23E';
-          extraStyle = `box-shadow:0 0 0 3px ${gc};`;
-        }
-      } else {
-        if(filterMode==='mine' && !iAmIn) cls += ' dimmed';
-        if(filterMode==='popular' && wanters.length<HOT_THRESHOLD) cls += ' dimmed';
+      const filtered = (hlPerson && !wanters.some(w=>w.id===hlPerson.id)) ||
+        (genreFilter && act.genre!==genreFilter) || (filterMode==='mine' && !iAmIn) ||
+        (filterMode==='popular' && !converge);
+      if(filtered && act.id!==searchHit) cls+=' dimmed';
+      if(act.id===searchHit) cls+=' search-hit';
+      if(h<60) cls+=' short';
+      if(!filtered && (hlPerson || genreFilter)){
+        const color=hlPerson?.color||GENRES.find(g=>g.name===genreFilter)?.color;
+        extraStyle=`box-shadow:0 0 0 3px ${color};`;
       }
-      html += `<div class="${cls}" id="act-${act.id}" style="top:${top}px;height:${h}px;${extraStyle}">
+      const capacity=h<90?3:6;
+      const visible=wanters.length>capacity?wanters.slice(0,capacity-1):wanters;
+      const more=wanters.length-visible.length;
+      const dotHeight=wanters.length===0?0:visible.length+(more?1:0)>3?34:18;
+      const lines=Math.max(1,Math.min(8,Math.floor((h-25-dotHeight)/12.5)));
+      if(h>=90) cls+=' roomy';
+      extraStyle+='--lines:'+lines+';';
+      html += `<div class="${cls}" id="act-${act.id}" aria-pressed="${!!iAmIn}" aria-label="${escapeHtml(act.name)}, ${escapeHtml(act.label)}, ${wanters.length} going" style="top:${top}px;height:${h}px;${extraStyle}">
         ${converge?'<span class="converge-badge">🔥</span>':''}
         <div class="act-name">${escapeHtml(act.name)}</div>
-        <div class="act-time">${escapeHtml(act.label)}</div>
-        <div class="act-dots">${wanters.map(w=>{const t=contrastText(w.color);return `<span class="mini-dot" style="background:${w.color};color:${t}">${initialsOf(w.name)}</span>`;}).join('')}</div>
+        <div class="act-time">${escapeHtml(act.label.replace(' PM',''))}</div>
+        <div class="act-dots">${visible.map(w=>{const t=contrastText(w.color);return `<span class="mini-dot" style="background:${w.color};color:${t}">${escapeHtml(initialsOf(w.name))}</span>`;}).join('')}${more?`<span class="more">+${more}</span>`:''}</div>
       </div>`;
     });
     if(acts.length===0) html += `<div class="empty-note">no acts yet</div>`;
@@ -985,7 +1167,8 @@ function render(){
     html += `<div class="modal-bg" onclick="if(event.target===this) closeWhoModal()">
       <div class="modal">
         <h3>${act?escapeHtml(act.name):''}</h3>
-        ${wanters.length? wanters.map(w=>{const t=contrastText(w.color);return `<div class="who-row"><span class="dot" style="background:${w.color};color:${t}">${initialsOf(w.name)}</span>${escapeHtml(w.name)}</div>`;}).join('') : '<div class="none-yet">Nobody has picked this yet.</div>'}
+        ${act?`<p>${escapeHtml(currentDay)} · ${escapeHtml(act.label)} · ${escapeHtml(STAGES[currentDay].find(([sid])=>sid===act.stage)?.[1]||'')}</p>`:''}
+        ${wanters.length? wanters.map(w=>{const t=contrastText(w.color);return `<div class="who-row"><span class="dot" style="background:${w.color};color:${t}">${escapeHtml(initialsOf(w.name))}</span>${escapeHtml(w.name)}</div>`;}).join('') : '<div class="none-yet">Nobody has picked this yet.</div>'}
         <button class="modal-close" onclick="closeWhoModal()">Close</button>
       </div>
     </div>`;
@@ -1000,13 +1183,13 @@ function render(){
           ${sp.id !== myId
             ? `<button class="save-mini" style="width:100%;box-sizing:border-box;background:#FF3D7F;margin-bottom:14px;" onclick="claimIdentity('${sp.id}')">✓ Edit their picks on this device</button>`
             : `<div style="font-family:'Space Mono',monospace;font-size:11.5px;color:#075C57;margin-bottom:14px;">✓ This is already you on this device</div>`}
-          <input type="text" id="edit-person-name" value="${escapeHtml(sp.name)}"
-            style="width:100%;box-sizing:border-box;padding:9px 11px;border:2px solid var(--ink);border-radius:8px;font-family:'Inter';font-size:15px;margin-bottom:12px;"
+          <input type="text" id="edit-person-name" value="${escapeHtml(editDraft??sp.name)}" oninput="editDraft=this.value"
+            style="width:100%;box-sizing:border-box;padding:9px 11px;border:2px solid var(--ink);border-radius:8px;font-family:'Inter';font-size:16px;margin-bottom:12px;"
             onkeydown="if(event.key==='Enter')savePersonName('${sp.id}');" />
           <div style="font-weight:700;font-size:12.5px;margin-bottom:7px;color:#075C57;">Color</div>
           <div class="swatch-grid" style="margin-bottom:14px;">`;
       PALETTE.forEach(c=>{
-        html += `<div class="swatch ${c===sp.color?'selected':''}" style="background:${c}" onclick="setPersonColor('${sp.id}','${c}')"></div>`;
+        html += `<button type="button" aria-label="Color ${c}" class="swatch ${c===sp.color?'selected':''}" style="background:${c}" onclick="setPersonColor('${sp.id}','${c}')"></button>`;
       });
       html += `</div>
           <div style="display:flex;gap:8px;">
@@ -1020,6 +1203,23 @@ function render(){
   }
 
   app.innerHTML = html;
+  const grid=app.querySelector('.grid-outer');
+  grid.scrollLeft=gridX;
+  if(oldTop<0) window.scrollBy(0,grid.getBoundingClientRect().top-oldTop);
+  const map=app.querySelector('.map-modal');
+  if(map){map.scrollLeft=mapX; map.scrollTop=mapY;}
+  const modal=app.querySelector('.modal');
+  if(modal && oldModal) modal.scrollTop=modalY;
+  const restored=focusId && document.getElementById(focusId);
+  if(restored && cursor!=null){
+    restored.focus({preventScroll:true});
+    restored.setSelectionRange(cursor,end);
+  }
+  app.querySelectorAll('.act,.person-chip,.filter-chip,.add-person-btn,.day-tab,.search-result,img[onclick]').forEach(el=>{
+    el.setAttribute('role','button');
+    el.tabIndex=0;
+  });
+  pinStageNames();
 
   // bind press handlers after DOM is in place
   STAGES[currentDay].forEach(([sid])=>{
@@ -1038,12 +1238,31 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function pinStageNames(){
+  const grid=app.querySelector('.grid-outer');
+  if(!grid) return;
+  const dy=Math.max(0,Math.min(grid.clientHeight-54,-grid.getBoundingClientRect().top-3));
+  grid.querySelectorAll('.stage-head').forEach(head=>head.style.transform=`translateY(${dy}px)`);
+}
+window.addEventListener('scroll',pinStageNames,{passive:true});
+app.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(searchOpen) closeSearch();
+    else if(personSettingsFor) closePersonSettings();
+    else if(mapModalOpen) closeMapModal();
+    else if(whoModalActId) closeWhoModal();
+    else if(addFormOpen) cancelAddForm();
+    return;
+  }
+  if((e.key==='Enter' || e.key===' ') && e.target.matches('[role="button"]')){
+    e.preventDefault(); e.target.click();
+  }
+});
 async function init(){
-  if(location.hash){ history.replaceState(null, '', location.pathname + location.search); }
-  await fetchInitial();
-  myId = getStoredId();
-  if(myId && !people.some(p=>p.id===myId)) myId = null; // stale/unknown id, start fresh
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  syncStatus();
   render();
+  await fetchInitial();
   connectStream();
 }
 init();

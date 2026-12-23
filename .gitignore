@@ -1,0 +1,5 @@
+node_modules/
+# Real names of the crew. Never publish.
+data-backup/
+# Festival posters and PDF. Kept out of the public repo because they are not ours to republish.
+reference/
