@@ -68,17 +68,17 @@ function reply(data = { ok: true }, status = 200, cookie) {
   }
   return Response.json(data, { status, headers });
 }
-async function readBody(request) {
+async function readBody(request,limit=LIMIT) {
   const type = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   check(type === 'application/json', 'Send a JSON object.', 415);
   const reader = request.body?.getReader();
   check(reader, 'Missing request body.');
-  const bytes = new Uint8Array(LIMIT);
+  const bytes = new Uint8Array(limit);
   let offset = 0;
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
-    if (offset + value.length > LIMIT) {
+    if (offset + value.length > limit) {
       await reader.cancel();
       throw new Problem(413, 'Request too large.');
     }
@@ -96,9 +96,79 @@ const ACTIVE = '(SELECT user_id FROM sessions WHERE token_hash = ? AND expires >
 const GROUP_FIELDS = 'c.id, c.name, c.kind, c.owner_id AS ownerId';
 const EMPTY = { user: null, groups: [], group: null, people: [], picks: {} };
 
+const custom=id=>typeof id==='string' && /^ev_[0-9a-f]{32}$/.test(id);
+const visibleProgram=`(p.owner=me.id OR EXISTS (SELECT 1 FROM program_links l JOIN members m
+ ON m.circle_id=l.circle WHERE l.program=p.id AND m.user_id=me.id))`;
+async function accessProgram(q,token,id,circle=''){
+  if(!custom(id))return festival(id);
+  const row=await q(`SELECT p.body FROM programs p JOIN users me ON me.id=${ACTIVE}
+    WHERE p.id=? AND ${visibleProgram}
+    AND (?='' OR EXISTS (SELECT 1 FROM program_links WHERE program=p.id AND circle=?))`,
+    token,id,circle,circle).first();
+  check(row,'Choose a festival available to this group.',409);
+  return new Set(JSON.parse(row.body).days.flatMap(d=>d.acts.map(a=>a.id)));
+}
+function normalizeProgram(b,old){
+  const name=label(b.name,48),city=label(b.city,48),venue=label(b.venue,64);
+  const timezone=label(b.timezone,64);
+  try{new Intl.DateTimeFormat('en',{timeZone:timezone})}catch{throw new Problem(400,'Choose a valid time zone.')}
+  check(Array.isArray(b.rows)&&b.rows.length>0&&b.rows.length<=400,'Enter 1 to 400 sets.');
+  const previous=new Set(old?.days.flatMap(d=>d.acts.map(a=>a.id))||[]);
+  const days=new Map();
+  for(const row of b.rows){
+    check(row&&typeof row==='object','Invalid set.');
+    const {date,start,end}=row;
+    check(typeof date==='string'&&/^20\d\d-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&
+      new Date(date).toISOString().slice(0,10)===date,'Check each set date.');
+    const artist=label(row.name,100),stage=label(row.stage,60),genre=label(row.genre||'Other',32);
+    check(Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&start<1440&&end>start&&end<=1800&&end-start<=720,'Check set times for '+artist+'.');
+    if(!days.has(date))days.set(date,{date,name:new Date(date).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}),acts:[],stages:[]});
+    const d=days.get(date);
+    let s=d.stages.find(t=>t.name.toLowerCase()===stage.toLowerCase());
+    if(!s){s={id:'s'+d.stages.length,name:stage};d.stages.push(s)}
+    check(d.stages.length<=20&&days.size<=14,'Use up to 20 stages per day and 14 days.');
+    const conflict=d.acts.find(a=>a.stage===s.id&&a.start<end&&a.end>start);
+    check(!conflict,artist+' overlaps '+conflict?.name+' at '+stage+' on '+date+'.');
+    if(row.id)check(previous.delete(row.id),'Unknown or duplicate set. Reopen the schedule.');
+    d.acts.push({id:row.id||'a_'+hex(random(12)),name:artist,genre,stage:s.id,start,end});
+  }
+  const list=[...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  for(const d of list)d.acts.sort((a,b)=>a.start-b.start);
+  return {name,city,venue,timezone,year:Number(list[0].date.slice(0,4)),days:list};
+}
+async function publish(db,q,token,uid,b){
+  const id=b.id||'ev_'+hex(random(16));
+  check(custom(id),'Invalid festival.');
+  const old=b.id?await q('SELECT body, version FROM programs WHERE id=? AND owner=?',id,uid).first():null;
+  if(b.id){isOwner(old);check(old.version===b.version,'This schedule changed. Reopen the editor.',409)}
+  const program=normalizeProgram(b,old?JSON.parse(old.body):null);
+  check(Array.isArray(b.groups)&&b.groups.length<=30,'Choose up to 30 groups.');
+  const links=[...new Set(b.groups.map(groupId))];
+  const owned=await q("SELECT id FROM circles WHERE owner_id=? AND kind<>'private'",uid).all();
+  isOwner(links.every(g=>owned.results.some(o=>o.id===g)));
+
+  // An outdated save cannot change sharing unless its revision marker was written.
+  const marker=crypto.randomUUID();
+  const body=JSON.stringify({...program,marker});
+  const values=[program.name,program.days[0].date,body];
+  const steps=[old?q(`UPDATE programs SET version=version+1,title=?,first_date=?,body=?
+    WHERE id=? AND version=? AND owner=${ACTIVE}`,...values,id,b.version,token):
+    q(`INSERT INTO programs(id,version,title,first_date,body,owner)
+    SELECT ?,1,?,?,?,id FROM users WHERE id=${ACTIVE} AND (SELECT count(*) FROM programs WHERE owner=?)<30`,
+    id,...values,token,uid)];
+  steps.push(q("DELETE FROM program_links WHERE program=? AND EXISTS(SELECT 1 FROM programs WHERE id=? AND json_extract(body,'$.marker')=?)",id,id,marker));
+  if(links.length)steps.push(q(`INSERT INTO program_links(program,circle)
+    SELECT p.id,c.id FROM programs p JOIN circles c ON c.owner_id=p.owner
+    JOIN json_each(?) j ON j.value=c.id WHERE p.id=? AND json_extract(p.body,'$.marker')=?`,JSON.stringify(links),id,marker));
+  const [saved]=await db.batch(steps);
+  check(saved.meta.changes,'Schedule changed or the 30-festival limit was reached. Reopen the editor.',409);
+  return reply({id});
+}
+
+
 async function state(url, db, q, token) {
   const event = url.searchParams.get('festival');
-  festival(event);
+  if(!custom(event))festival(event);
   const group = url.searchParams.get('group') || '';
   if (group) groupId(group);
   if (!token) {
@@ -106,7 +176,7 @@ async function state(url, db, q, token) {
     return reply(EMPTY);
   }
   // Read the roster, membership, and selections in a single D1 snapshot.
-  const [account, circles, rows] = await db.batch([
+  const [account, circles, rows, programs] = await db.batch([
     q(`SELECT id,name,color FROM users WHERE id=${ACTIVE}`, token),
     q(`SELECT ${GROUP_FIELDS} FROM circles c JOIN members m ON m.circle_id=c.id
        WHERE m.user_id=${ACTIVE} AND c.kind<>'private' ORDER BY c.created,c.id`, token),
@@ -114,7 +184,13 @@ async function state(url, db, q, token) {
        JOIN members m ON m.circle_id=me.circle_id JOIN users u ON u.id=m.user_id
        LEFT JOIN picks p ON p.circle_id=m.circle_id AND p.user_id=m.user_id AND p.festival=?
        WHERE me.user_id=${ACTIVE} AND me.circle_id=COALESCE(NULLIF(?,''),me.user_id)
-       ORDER BY m.joined,u.id,p.act`, event, token, group)
+       ORDER BY m.joined,u.id,p.act`, event, token, group),
+    q(`SELECT p.id,p.title,p.version,p.first_date AS date,p.owner=me.id AS mine,
+       CASE WHEN p.id=? AND p.version<>? THEN p.body END AS body,
+       (SELECT json_group_array(l.circle) FROM program_links l JOIN members m ON m.circle_id=l.circle
+        WHERE l.program=p.id AND m.user_id=me.id) AS links
+       FROM programs p JOIN users me ON me.id=${ACTIVE} WHERE ${visibleProgram} ORDER BY p.first_date DESC`,
+       event, Number(url.searchParams.get('version'))||0,token)
   ]);
   const user = account.results[0];
   if (!user) {
@@ -129,24 +205,31 @@ async function state(url, db, q, token) {
     if (!picks[id]) { people.push({ id, name, color }); picks[id] = []; }
     if (act !== null) picks[id].push(act);
   }
-  return reply({ user, groups, group: selected, people, picks });
+  const available=programs.results.map(r=>({...r,links:JSON.parse(r.links)}));
+  const active=available.find(r=>r.id===event&&(!group||r.links.includes(group)));
+  if(custom(event)&&!active)return reply({unavailable:true});
+  const program=active?.body?JSON.parse(active.body):null;
+  return reply({ user, groups, group: selected, people, picks,program,
+    events:available.map(({body,...summary})=>summary) });
 }
 
 // Each row is a count for one set inside one group. Members who appear in
 // multiple groups are never presented as distinct people in a total.
 async function compare(url,db,q,token) {
   const event = url.searchParams.get('festival');
-  festival(event);
+  await accessProgram(q,token,event);
+  const shared=custom(event)?" AND EXISTS(SELECT 1 FROM program_links l WHERE l.circle=c.id AND l.program=?)":"";
+  const filter=custom(event)?[event]:[];
   const [account,groups,counts] = await db.batch([
     q(`SELECT id FROM users WHERE id=${ACTIVE}`, token),
     q(`SELECT c.id, c.name, COUNT(m.user_id) AS size FROM members me
        JOIN circles c ON c.id=me.circle_id AND c.kind<>'private'
        JOIN members m ON m.circle_id=c.id
-       WHERE me.user_id=${ACTIVE} GROUP BY c.id ORDER BY c.name,c.id`,token),
+       WHERE me.user_id=${ACTIVE}${shared} GROUP BY c.id ORDER BY c.name,c.id`,token,...filter),
     q(`SELECT c.id, p.act, COUNT(*) AS going FROM members me
        JOIN circles c ON c.id=me.circle_id AND c.kind<>'private'
        JOIN picks p ON p.circle_id=c.id AND p.festival=?
-       WHERE me.user_id=${ACTIVE} GROUP BY c.id,p.act`,event,token)
+       WHERE me.user_id=${ACTIVE}${shared} GROUP BY c.id,p.act`,event,token,...filter)
   ]);
   signedIn(account.results.length);
   return reply({account:account.results[0].id,groups:groups.results,counts:counts.results});
@@ -195,12 +278,12 @@ async function route(request, env) {
   const token = cookie && /^[a-f0-9]{64}$/.test(cookie) ? await hash('session', cookie) : '';
   if (action === 'compare') return compare(url,db,q,token);
   if (!post) return state(url, db, q, token);
-  if (env.LIMITER && ['register', 'login', 'join'].includes(action)) {
+  if (env.LIMITER && ['register', 'login', 'join','publish'].includes(action)) {
     const key = await hash('rate', request.headers.get('CF-Connecting-IP') || 'local');
     const { success } = await env.LIMITER.limit({ key });
     check(success, 'Too many attempts. Wait a minute and try again.', 429);
   }
-  const b = await readBody(request);
+  const b = await readBody(request,action==='publish'?128*1024:LIMIT);
   if (action === 'register' || action === 'login') return signIn(action, b, db, q, token);
   if (action === 'logout') {
     if (token) await q('DELETE FROM sessions WHERE token_hash=?', token).run();
@@ -214,6 +297,7 @@ async function route(request, env) {
   // that prevents stale tabs or queued taps from editing a newly signed-in user.
   check(uid === b.user, 'Your signed-in account changed. Refresh before saving.', 409);
 
+  if (action === 'publish') return publish(db,q,token,uid,b);
   if (action === 'rotate') {
     const { code, digest } = await newCode(PRIVATE);
     const secret = hex(random(32)), next = await hash('session', secret);
@@ -256,7 +340,7 @@ async function route(request, env) {
     return reply({ group: result.results[0] });
   }
   if (action === 'pick' || action === 'import') {
-    const allowed = festival(b.festival);
+    const allowed = await accessProgram(q,token,b.festival,b.group);
     const id = b.group === '' ? uid : groupId(b.group);
     const list = action === 'import' ? b.acts : [b.act];
     check(Array.isArray(list) && list.length <= allowed.size && list.every(a => allowed.has(a)),

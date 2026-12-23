@@ -272,3 +272,30 @@ test('comparison shows group counts only for current memberships, never private 
   assert.deepEqual((await b.request(route)).counts,[]);
   assert.equal((await a.request(route)).counts.find(c=>c.id===first.id).going,1);
 });
+
+test('owners create and share programs with separate private and group picks and version checks',async t=>{
+ const {open}=local(t),a=open(),b=open(),c=open();
+ await a.register();await b.register('Member');await c.register('Other');
+ const g=await a.create(),h=await b.create();
+ await b.request('join',await a.request('invite',{group:g.id}));
+ const event={name:'Night Music',city:'San Francisco',venue:'Park',timezone:'America/Los_Angeles',groups:[g.id],rows:[{name:'Late Set',stage:'Fields',date:'2027-08-01',start:1380,end:1490}]};
+ await a.request('publish',{...event,groups:[h.id]},403);
+ await a.request('publish',{...event,rows:[...event.rows,...event.rows]},400);
+ const {id}=await a.request('publish',event);
+ const s=await b.read(g.id,200,id);
+ assert.equal(s.program.days[0].acts[0].end,1490);
+ const act=s.program.days[0].acts[0].id;
+ assert.equal((await c.read('',200,id)).unavailable,true);
+ await c.request('pick',{festival:id,act,group:'',on:true},409);
+ await b.request('pick',{festival:id,act,group:h.id,on:true},409);
+ await b.request('pick',{festival:id,act,group:g.id,on:true});
+ assert.deepEqual((await b.read('',200,id)).picks[b.user.id],[]);
+ const update={...event,id,version:1,rows:[{...event.rows[0],id:act,start:1370}]};
+ await b.request('publish',update,403);
+ await a.request('publish',update);
+ await a.request('publish',update,409);
+ assert.deepEqual((await a.read(g.id,200,id)).picks[b.user.id],[act]);
+ await a.request('publish',{...update,version:2,groups:[]});
+ assert.equal((await b.read('',200,id)).unavailable,true);
+ await b.request('compare?festival='+id,undefined,409)
+});

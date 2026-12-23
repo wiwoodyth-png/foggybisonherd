@@ -185,3 +185,37 @@ dialog.map{width:min(980px,97vw);max-height:95svh;padding:14px}
 .match small{display:block;margin-bottom:7px}
 .match div{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:14px;padding:5px 0}
 .match div span{overflow-wrap:anywhere}.match div b{flex-shrink:0;margin-left:auto;color:var(--brand)}
+
+nav{gap:clamp(5px,4vw,60px)}
+nav button{min-width:0}
+dialog.editor{width:min(94vw,630px);scrollbar-width:thin}
+.editor .sheetbar{position:sticky;top:-22px;background:var(--paper);z-index:2;padding:9px 0;border-bottom:1px solid var(--line)}
+.editor #err:not(:empty){position:sticky;bottom:0;padding:12px;background:#ffe5db;border-radius:10px}
+.twos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.twos label{width:100%;margin:4px 0;min-width:0}
+.twos input{min-width:0;max-width:100%;min-height:46px}
+#entry{padding:12px;border-radius:12px;background:#e3ebe0;margin:10px 0}
+#entry .subtle{background:white;border:1px solid #98b4a8}
+#entry label{font-size:13px}
+#setList{max-height:240px;overflow:auto}
+.setline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.setline span{flex:1;overflow-wrap:anywhere;font-weight:700}
+.setline small{display:block}
+.editor details{margin:14px 0}
+.editor summary{cursor:pointer;font-weight:700}
+.editor .check{overflow-wrap:anywhere}
+.events .room span{overflow-wrap:anywhere}
+.personal-event h1{font-size:clamp(26px,4.3vw,58px);max-width:54vw;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.personal-event .location{max-width:52vw;white-space:nowrap;overflow:hidden}
+.days{overflow-x:auto;max-width:100%}
+.days:has(button:nth-child(4)) button{flex:none}
+@media(max-width:815px){nav{gap:0}nav button{flex:1;font-size:11px}}
+@media(max-width:620px){
+ .personal-event h1{font-size:24px;line-height:1.1;margin:3px 0}
+ .personal-event .location{font-size:10px}
+ .days:has(button:nth-child(4)){flex-basis:100%}
+ .days:has(button:nth-child(4)) button{min-width:72px}
+ .editor .sheetbar{top:-16px}
+ .editor .twos input{padding:8px}
+}
+

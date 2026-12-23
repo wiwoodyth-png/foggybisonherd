@@ -400,6 +400,36 @@ try{
     await action(sheet(p),'jump','F-a1').tap();
     await chosen(p,'F-a1',false);
   });
+  await check('Private festival, paste, edit and share with one group, with calendar export',async()=>{
+    const p=await phone();
+    await register(p,'Bay Tester');await newGroup(p,'Local group');
+    await action(sheet(p),'invite').tap();await save(p,'invite');
+    const link=await p.locator('#sheet.invite #copy').inputValue();await dismiss(p);
+    await nav(p,'festival').tap();await action(sheet(p),'newEvent').tap();
+    for(const [k,v] of Object.entries({name:'August Sound',venue:'The Park',city:'San Francisco'}))await form(p,'publish').locator('[name='+k+']').fill(v);
+    await p.locator('[name=timezone]').selectOption('America/Los_Angeles');
+    await p.locator('summary').click();
+    await p.locator('#paste').fill('2027-08-01 | 23:00 | 00:30 | Stage 1 | Late Band\n2027-08-02 | 12:00 | 13:30 | Stage 2 | Noon Band');
+    await action(sheet(p),'batch').tap();
+    await save(p,'publish');await p.locator('h1').filter({hasText:'August Sound'}).waitFor();
+    const id=await p.locator('.act').first().getAttribute('data-id');
+    await pick(p,id);await p.reload();await chosen(p,id);
+    await nav(p,'festival').tap();await action(sheet(p),'editEvent').tap();
+    await action(sheet(p),'editSet',0).tap();await p.locator('#start').fill('22:50');await action(sheet(p),'addSet').tap();
+    await save(p,'publish');await p.locator('#sheet').waitFor({state:'hidden'});await chosen(p,id);
+    const b=await phone(link);await register(b,'Green Field',true);await save(b,'join');
+    await act(b,id).locator('.dots').waitFor();
+    await nav(b,'festival').tap();assert.equal(await action(sheet(b),'editEvent').count(),0);await dismiss(b);
+    await nav(p,'picks').tap();await action(p,'share').tap();
+    const download=p.waitForEvent('download');await action(sheet(p),'calendar').tap();
+    const result=await download;
+    const data=await (await import('node:fs/promises')).readFile(await result.path(),'utf8');
+    assert.match(data,/DTSTART:20270802T055000Z/);
+    assert.match(data,/DTEND:20270802T073000Z/);
+    await dismiss(p);
+    await nav(p,'festival').tap();await action(sheet(p),'festivalSelect','ol26').tap();await chosen(p,'F-a1',false);
+  });
+
   assert.deepEqual(unexpected,[],'browser tried to leave local server');
   assert.deepEqual(errors,[],'uncaught page exceptions');
   console.log(checked+' browser scenarios passed, '+failed+' failed.');

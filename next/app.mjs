@@ -34,6 +34,7 @@ const storage={
  get(k,f=null){try{return JSON.parse(localStorage.getItem('herd2.'+k))??f}catch{return f}},
  put(k,v){try{if(v==null)localStorage.removeItem('herd2.'+k);else localStorage.setItem('herd2.'+k,JSON.stringify(v));return true}catch{return false}}
 };
+let events=[];
 let festival=FESTIVALS.find(f=>f.id===storage.get('event'))||FESTIVALS[0];
 let acts, index, day, page='schedule',layout=storage.get('layout','grid'),genre='',focus='',popular=false;
 let people=[],groups=[],picks={},user=null,group=null,personal=[],verified=false,online=false;
@@ -70,28 +71,61 @@ async function api(name,body){
   if(!res.ok||!json)throw Object.assign(new Error(json?.error||'Could not sync. Please try again.'),{status:res.status});
   return json;
 }
-const fetchState=key=>api('state?'+new URLSearchParams({festival:festival.id,group:key}));
+const fetchState=(key,event=festival.id)=>api('state?'+new URLSearchParams({festival:event,group:key,version:event===festival.id?festival.version||0:0}));
 function overlay(){
   if(!user)return;
   const ids=new Set(picks[user.id]||[]);
-  for(const [id,v] of Object.entries(queue()))v.on?ids.add(id):ids.delete(id);
+  const pending=queue();let changed=false;
+  for(const [id,v] of Object.entries(pending)){
+    if(!index.has(id)){delete pending[id];changed=true;continue}
+    v.on?ids.add(id):ids.delete(id);
+  }
+  if(changed){putQueue(pending);toast('A removed set could no longer be saved.')}
+  for(const id of ids)if(!index.has(id))ids.delete(id);
   picks[user.id]=[...ids];if(!group)personal=[...ids];saveOwn();
 }
+function useEvent(f){
+  const oldDate=f.id===festival.id?day.date:'';
+  festival=f;initEvent();day=f.days.find(d=>d.date===oldDate)||day;
+  signature='';title();personal=[];picks={};
+  if(activeModal==='set'||activeModal==='search'||activeModal==='comparison')close()
+}
 function clearSession(){
+  const oldEvents=events;events=[];storage.put('offlineProgram',null);
+  if(festival.version)useEvent(FESTIVALS[0]);
   if(user){
-    for(const key of ['',...groups.map(g=>g.id)])for(const f of FESTIVALS)storage.put('own.'+[user.id,f.id,key].join('.'),null);
+    for(const key of ['',...groups.map(g=>g.id)])for(const f of [...FESTIVALS,...oldEvents])storage.put('own.'+[user.id,f.id,key].join('.'),null);
   }
   try{sessionStorage.removeItem('herd.room')}catch{}
   storage.put('last',null);user=null;groups=[];people=[];picks={};group=null;personal=[];requested='';resetFilters()
 }
-async function refresh(key=requested,explicit=false){
+async function refresh(key=requested,explicit=false,event=festival.id){
   if(inflight||authBusy||changing&&!explicit||!navigator.onLine){if(!navigator.onLine)online=false;status();return false}
   const request=++revision;
   if(explicit)changing=true;
   try{
-    const d=await fetchState(key);
+    let d=await fetchState(key,event);
     if(request!==revision)return false;
-    if(user&&d.user?.id!==user.id){clearSession();close();toast('Your sign-in changed. Showing your personal schedule.');if(key)return refresh('',true)}
+    if(d.unavailable){
+      event=FESTIVALS[0].id;d=await fetchState(key,event);
+      if(request!==revision)return false;
+      if(festival.version)toast('This lineup isn’t shared here. Showing the public schedule.');
+    }
+    if(key&&!opening&&key!==requested&&event===FESTIVALS[0].id&&festival.id===event&&d.events?.length){
+      const shared=d.events.find(f=>f.links.includes(key));
+      if(shared){event=shared.id;d=await fetchState(key,event)}
+      if(d.unavailable)return refresh('',true,FESTIVALS[0].id);
+    }
+    if(request!==revision)return false;
+    if(user&&d.user?.id!==user.id){clearSession();close();render();toast('Your sign-in changed. Showing your personal schedule.');return refresh('',true,FESTIVALS[0].id)}
+    events=d.events||[];
+    const info=events.find(f=>f.id===event);
+    if(!d.user&&event.startsWith('ev_'))event=FESTIVALS[0].id;
+    if(d.program&&info)useEvent({...d.program,id:event,version:info.version});
+    else if(event!==festival.id)useEvent(FESTIVALS.find(f=>f.id===event)||FESTIVALS[0]);
+    storage.put('event',festival.id);
+    if(d.user&&d.program)storage.put('offlineProgram',{id:d.user.id,festival});
+    else if(!festival.version)storage.put('offlineProgram',null);
     if(key!==requested||!group&&key)resetFilters();
     online=true;verified=true;notice='';opening=false;
     const leftGroup=groups.some(g=>!d.groups.some(n=>n.id===g.id));
@@ -110,7 +144,7 @@ async function refresh(key=requested,explicit=false){
   }catch(e){
     if(request!==revision)return false;
     if(key&&[401,403,400].includes(e.status)){
-      if(e.status===403&&storage.get('last')?.id){const removed=[storage.get('last').id,festival.id,key].join('.');storage.put('queue.'+removed,null);storage.put('own.'+removed,null)}
+      if(e.status===403&&storage.get('last')?.id){const removed=[storage.get('last').id,event,key].join('.');storage.put('queue.'+removed,null);storage.put('own.'+removed,null)}
       if(key===requested&&group){storage.put('queue.'+scope(),null);storage.put('own.'+scope(),null);group=null;people=[];picks={};requested='';verified=false;close();render()}
       toast(e.message);return refresh('',true)
     }
@@ -164,6 +198,7 @@ function status(){
   $('#notice').innerHTML=msg?esc(msg)+(!online&&!opening?btn('refresh','Retry','link'):''):'';
 }
 function title(){
+  document.body.classList.toggle('personal-event',!!festival.version);
   $('#stamp').textContent=festival.name+' '+festival.year+' - Love Woody';
   const first=festival.days[0],last=festival.days.at(-1);
   const dates=date(first)+(last===first?'':'–'+(first.date.slice(0,7)===last.date.slice(0,7)?Number(last.date.slice(8)):date(last)));
@@ -171,7 +206,7 @@ function title(){
   $('#title').innerHTML=`<div class="eyebrow">${past?'Archive':'Festival'} &nbsp; / &nbsp; ${dates}, ${festival.year}</div><h1>${esc(festival.name)}</h1><div class="location">${icon('pin',15)} ${esc(festival.venue)} · ${esc(festival.city)}</div>`;
 }
 function nav(){
-  $('#nav').innerHTML=[['schedule','grid','Schedule'],['picks','star','My picks'],['groups','group','Groups'],['map','map','Map']].map(([k,i,t])=>btn(k,icon(i,21)+t+(k==='picks'&&myPicks().length?`<b>${myPicks().length}</b>`:''),page===k?'active':'','','aria-current="'+(page===k?'page':'false')+'"')).join('');
+  $('#nav').innerHTML=[['schedule','grid','Schedule'],['picks','star','My picks'],['groups','group','Groups'],['festival','cal','Festivals'],...(festival.map?[['map','map','Map']]:[])].map(([k,i,t])=>btn(k,icon(i,21)+t+(k==='picks'&&myPicks().length?`<b>${myPicks().length}</b>`:''),page===k?'active':'','','aria-current="'+(page===k?'page':'false')+'"')).join('');
 }
 function render(){
   const sig=JSON.stringify([festival.id,page,day.date,layout,focus,genre,popular,user,groups,group,people,picks,guest]);
@@ -190,7 +225,7 @@ function render(){
   $('#view').innerHTML=page==='picks'?itinerary():schedule();
   if(same&&$('.timeline')){$('.timeline').scrollTop=top;$('.timeline').scrollLeft=left}
   if(prevFocus)document.querySelector('[data-id="'+CSS.escape(prevFocus)+'"]')?.focus({preventScroll:true});
-  if(activeModal==='set')showSet(modalValue);
+  if(activeModal==='set'&&index.has(modalValue))showSet(modalValue);
   if(activeModal==='groups'){const pos=sheet.scrollTop;groupsPanel();sheet.scrollTop=pos}
   updateTrail()
 }
@@ -263,7 +298,7 @@ function modal(name,title,html,value=''){
   sheet.scrollTop=0;
   sheet.querySelector('[autofocus]')?.focus();
 }
-function close(){if(sheet.open)sheet.close();activeModal='';modalValue='';sheet.replaceChildren()}
+function close(){draft=null;if(sheet.open)sheet.close();activeModal='';modalValue='';sheet.replaceChildren()}
 sheet.addEventListener('cancel',e=>{e.preventDefault();if(!authBusy&&activeModal!=='privateCode')close()});
 sheet.addEventListener('click',e=>{if(e.target===sheet&&!authBusy&&activeModal!=='privateCode'){
   const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
@@ -302,9 +337,89 @@ function showMap(){
   zoom=1;
   modal('map','Festival map',`<div class="mapbox"><img alt="${esc(festival.name)} festival grounds map" src="${esc(festival.map)}"></div><div class="mapbuttons">${btn('zoom','−','outline','-1','aria-label="Zoom out"')}<output>100%</output>${btn('zoom','+','outline','1','aria-label="Zoom in"')}</div>`)
 }
+let draft=null;
 function showEvents(){
-  modal('events','Festivals',`<p>Each festival has its own schedule and picks.</p>${FESTIVALS.map(f=>btn('festivalSelect',esc(f.name)+' '+f.year+(festival.id===f.id?icon('check'):''),'outline full',f.id)).join('')}<p class="muted">${esc(festival.name)} ${festival.year} - Love Woody</p>`)
+  const entries=[...events,...FESTIVALS.map(f=>({id:f.id,title:f.name,date:f.days[0].date,public:true}))];
+  modal('events','Festivals',`<p>Choose a schedule or build one for your crew.</p>
+  <div class="rooms">${entries.map(f=>btn('festivalSelect',icon('cal')+`<span>${esc(f.title)}<small>${date(f,{day:'numeric',month:'short',year:'numeric'})} · ${f.public?'Public schedule':f.mine?'Created by you':'Shared with you'}</small></span>`+icon(festival.id===f.id?'check':'arrow'),'room '+(festival.id===f.id?'current':''),f.id)).join('')}</div>
+  ${events.some(f=>f.id===festival.id&&f.mine)?btn('editEvent','Edit lineup & sharing','outline full'):''}
+  ${btn('newEvent',icon('plus')+'Create festival','primary full')}
+  <p class="muted">${user?'Custom lineups stay private until you share them with a group you own.':'Create a profile to save a new festival. You can browse the public lineup as a guest.'}</p>`)
 }
+function beginEvent(edit){
+  if(!user)return account();
+  if(!online||!verified||inflight||Object.keys(queue()).length)return $('#err').textContent='Connect and finish syncing before editing.';
+  const owned=groups.filter(g=>g.ownerId===user.id), f=events.find(x=>x.id===festival.id);
+  if(edit&&!f?.mine)return;
+  draft=edit?{id:f.id,version:f.version,name:festival.name,venue:festival.venue,city:festival.city,timezone:festival.timezone,
+    rows:acts.map(a=>({id:a.id,stage:a.stageName,name:a.name,date:festival.days[a.day].date,start:a.start,end:a.end,genre:a.genre})),groups:f.links}:
+    {name:'',venue:'',city:'',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',rows:[],groups:owned.some(g=>g.id===requested)?[requested]:[]};
+  const zones=[...new Set([draft.timezone,'America/Los_Angeles','America/Denver','America/Chicago','America/New_York','UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])];
+  modal('editor',edit?'Edit festival':'Create festival',`<form data-form="publish">
+    <label>Festival name<input name="name" required maxlength="48" placeholder="Festival name" value="${esc(draft.name)}"></label>
+    <div class="twos"><label>Venue<input name="venue" required maxlength="64" placeholder="Venue or park" value="${esc(draft.venue)}"></label><label>City<input name="city" required maxlength="48" placeholder="City" value="${esc(draft.city)}"></label></div>
+    <label>Venue time zone<select name="timezone">${zones.map(z=>`<option>${esc(z)}</option>`).join('')}</select></label>
+    <fieldset><legend>Share this lineup with</legend>${owned.map(g=>`<label class="check"><input type="checkbox" name="circles" value="${g.id}" ${draft.groups.includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')||'<p>Create a group under Groups to share later.</p>'}
+    <small>Leave all unchecked for a private festival. Each group keeps separate picks.</small></fieldset>
+    <h3 id="setCount"></h3><div id="setList"></div>
+    <div id="entry"><div class="twos"><label>Artist<input id="artist" maxlength="100" placeholder="Artist name"></label><label>Stage<input id="stage" placeholder="Stage name" maxlength="60"></label></div>
+    <div class="twos"><label>Show date<input id="date" type="date"></label><label>Genre (optional)<input id="genre" maxlength="32" placeholder="Electronic"></label></div>
+    <div class="twos"><label>Starts<input id="start" type="time"></label><label>Ends<input id="end" type="time"></label></div>
+    <small>An earlier end time means the set finishes after midnight.</small>
+    ${btn('addSet','Add set','subtle full')}${btn('cancelSet','Cancel edit','link full')}</div>
+    <details><summary>Paste several sets</summary><p>Copy spreadsheet rows with date, start, end, stage, artist and optional genre. Use tabs or vertical bars and 24-hour local time.</p>
+    <textarea rows="4" id="paste" placeholder="2027-08-06 | 17:30 | 18:45 | Main | Artist | Rock"></textarea>${btn('batch','Add pasted sets','outline full')}</details>
+    <button class="primary full">Save festival</button></form>`);
+  editSet(-1);drawRows()
+}
+const military=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function editSet(n){
+  draft.editing=n;
+  const a=draft.rows[n],last=draft.rows.at(-1);
+  $('#artist').value=a?.name||'';$('#date').value=a?.date||last?.date||'';
+  $('#stage').value=a?.stage||last?.stage||'';$('#genre').value=a?.genre||'';
+  $('#start').value=a?military(a.start):'';$('#end').value=a?military(a.end):'';
+  $('[data-do="addSet"]').textContent=a?'Update set':'Add set';
+  $('[data-do="cancelSet"]').style.display=a?'':'none';
+  if(a)$('#artist').focus();
+}
+function drawRows(){
+  $('#setCount').textContent=plural(draft.rows.length,'set');
+  $('#setList').innerHTML=draft.rows.map((a,i)=>`<div class="setline"><span>${esc(a.name)}<small>${a.date} · ${when(a)} · ${esc(a.stage)}</small></span>${btn('editSet','Edit','link',i)}${btn('removeSet',icon('close'),'x',i,'aria-label="Remove set"')}</div>`).join('');
+  $('#err').textContent=''
+}
+function addRows(batch){
+  try{
+    if(batch&&draft.editing>=0)throw Error('Finish editing the current set first.');
+    const lines=batch?$('#paste').value.trim().split(/\r?\n/).filter(Boolean).map(line=>line.split(/[\t|]/).map(t=>t.trim())):
+      [['date','start','end','stage','artist','genre'].map(k=>$('#'+k).value.trim())];
+    if(!lines.length||draft.rows.length+lines.length-(draft.editing>=0?1:0)>400)throw Error('Enter up to 400 sets.');
+    const rows=draft.rows.slice();
+    const mins=t=>{if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(t))throw Error('Enter start and end times in 24-hour time.');const [h,m]=t.split(':');return +h*60 + +m};
+    for(const [i,line] of lines.entries()){
+      const [date,from,to,stage,name,genre]=line;
+      if(line.length>6||!stage||!name||!/^20\d\d-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw Error('Check the date, stage and artist for row '+(i+1)+'.');
+      const start=mins(from);let end=mins(to);if(end<start)end+=1440;
+      if(end===start||end-start>720||end>1800)throw Error('Check the duration for '+name+'. Sets must end by 6 AM the next morning.');
+      const n=draft.editing;
+      const other=rows.find((a,j)=>j!==n&&a.date===date&&a.stage.toLowerCase()===stage.toLowerCase()&&a.start<end&&a.end>start);
+      if(other)throw Error(name+' overlaps '+other.name+' on '+stage+'.');
+      rows[n<0?rows.length:n]={date,start,end,stage,name,genre:genre||'Other',id:rows[n]?.id};
+    }
+    draft.rows=rows;editSet(-1);drawRows();$('#paste').value='';$('#setList').scrollTop=$('#setList').scrollHeight;return true
+  }catch(e){$('#err').textContent=e.message;return false}
+}
+async function saveProgram(data){
+  if($('#paste').value.trim()&&!addRows(true))return;
+  if((draft.editing>=0||$('#artist').value.trim()||$('#start').value||$('#end').value)&&!addRows(false))return;
+  if(!draft.rows.length)return $('#err').textContent='Add at least one set.';
+  const links=[...sheet.querySelectorAll('[name=circles]:checked')].map(c=>c.value);
+  const key=links.includes(requested)?requested:'';
+  const result=await api('publish',{...draft,...data,groups:links});
+  authBusy=false;close();draft=null;page='schedule';
+  if(await refresh(key,true,result.id))toast('Festival saved.');else toast('Saved. Reopen Festivals when connected.');
+}
+
 function swatches(){
   return `<fieldset><legend>Your color</legend><div class="swatches">${colors.map((c,i)=>`<label style="--who:${c}"><input type="radio" name="color" aria-label="Color ${i+1}" value="${c}" ${(user?.color||colors[0])===c?'checked':''}><span>${icon('check')}</span></label>`).join('')}</div></fieldset>`
 }
@@ -392,12 +507,52 @@ function inviteReady({code,expiresAt}){
     <input class="secret" id="copy" aria-label="Group link" readonly value="${esc(link)}">${btn('copy','Copy invite link','primary full')}
     <p>Or send the group code</p><code>${esc(code)}</code>${btn('groups','Back to groups','link full')}`)
 }
+function downloadCalendar(){
+  const formatter=new Intl.DateTimeFormat('en-US',{timeZone:festival.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  function instant(d,m){
+    const local=Date.parse(d+'T00:00:00Z')+60000*m;
+    let guess=local;
+    for(let i=0;i<4;i++){
+      const p=Object.fromEntries(formatter.formatToParts(guess).map(a=>[a.type,a.value]));
+      const delta=local-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+      if(!delta)return stamp(guess);
+      guess+=delta;
+    }
+    throw Error('Check the local time for a daylight saving change.')
+  }
+  const text=s=>s.replace(/[\\,;]/g,c=>'\\'+c).replace(/[\r\n]+/g,'\\n');
+  function foldLine(line){
+    let bytes=0,out='';const enc=new TextEncoder();
+    for(const c of line){
+      const size=enc.encode(c).length;
+      if(bytes+size>74){out+='\r\n ';bytes=1}
+      out+=c;bytes+=size;
+    }
+    return out;
+  }
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Foggy Bison Herd//Festival schedule//EN','CALSCALE:GREGORIAN'];
+  try{
+    for(const a of acts.filter(a=>selected(a.id))){
+      const d=festival.days[a.day].date;
+      lines.push('BEGIN:VEVENT','UID:'+festival.id+'-'+a.id+'@foggy-bison-preview.wiwoodyth.workers.dev','DTSTAMP:'+stamp(Date.now()),
+        'DTSTART:'+instant(d,a.start),'DTEND:'+instant(d,a.end),'SUMMARY:'+text(a.name),
+        'LOCATION:'+text([a.stageName,festival.venue,festival.city].join(', ')),'DESCRIPTION:'+text(festival.name),'END:VEVENT')
+    }
+  }catch(e){$('#err').textContent=e.message;return}
+  lines.push('END:VCALENDAR','');
+  const url=URL.createObjectURL(new Blob([lines.map(foldLine).join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='Festival-picks.ics';sheet.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+
+
 function sharePlan(){
   const text=[festival.name+' '+festival.year,...festival.days.flatMap((d,i)=>{
     const items=acts.filter(a=>selected(a.id)&&a.day===i);
     return items.length?['',d.name,...items.map(a=>when(a)+' · '+a.name+' ('+a.stageName+')')]:[];
-  }),'',location.origin+'/'].join('\n');
-  modal('plan','Share my picks',`<p>This includes your selected sets and the public schedule link. Your group stays private.</p><textarea readonly id="copy" rows="7">${esc(text)}</textarea>${btn('copy','Copy schedule','primary full')}`)
+  }),...(festival.version?[]:['',location.origin+'/'])].join('\n');
+  modal('plan','Share my picks',`<p>This shares your selected sets. Group members and invitation codes stay private.</p><textarea readonly id="copy" rows="7">${esc(text)}</textarea>${btn('copy','Copy schedule','primary full')+btn('calendar',icon('cal')+'Export calendar (.ics)','outline full')}`)
 }
 function getInvite(input){
   const value=input.trim();
@@ -419,6 +574,7 @@ async function operation(task){
   }finally{authBusy=false;sheet.removeAttribute('aria-busy')}
 }
 async function submit(action,data){
+  if(action==='publish')return operation(()=>saveProgram(data));
   if(action==='filters'){genre=data.genre;popular=!!data.popular;focus=data.focus||'';close();render();return}
   await operation(async()=>{
     let result,key=requested;
@@ -500,13 +656,29 @@ async function handle(action,v,node){
       try{await navigator.clipboard.writeText($('#copy').value);node.textContent='Copied!'}
       catch{$('#copy').select();$('#err').textContent='Select and copy the highlighted text.'}return;
     case 'refresh':return refresh(requested,true);
+    case 'calendar':return downloadCalendar();
     case 'share':return sharePlan();
-    case 'festival':return showEvents();
+    case 'festival':
+      if(user&&online&&!inflight&&!changing)await refresh(requested,true);
+      return showEvents();
+    case 'newEvent':return beginEvent(false);
+    case 'editEvent':return beginEvent(true);
+    case 'addSet':return addRows(false);
+    case 'batch':return addRows(true);
+    case 'editSet':return editSet(+v);
+    case 'cancelSet':return editSet(-1);
+    case 'removeSet':
+      if(draft.rows[+v].id&&!confirm('Remove this set from the schedule? Its picks will no longer appear.'))return;
+      draft.rows.splice(+v,1);editSet(-1);return drawRows();
     case 'festivalSelect':
       if(v===festival.id)return close();
       if(inflight||Object.keys(queue()).length)return $('#err').textContent='Finish syncing first.';
-      festival=FESTIVALS.find(f=>f.id===v);storage.put('event',v);initEvent();title();picks={};personal=[];verified=false;
-      close();render();return refresh(requested,true);
+      const item=events.find(f=>f.id===v);
+      const target=item&&!item.links.includes(requested)?'':requested;
+      if(!online&&user)return $('#err').textContent='Reconnect to switch festivals.';
+      close();page='schedule';resetFilters();
+      if(!user){useEvent(FESTIVALS.find(f=>f.id===v));render();return}
+      return refresh(target,true,v);
     case 'map':return showMap();
     case 'zoom':{
       const box=$('.mapbox'),old=zoom;zoom=Math.max(1,Math.min(5,zoom+Number(v)*.5));
@@ -546,17 +718,19 @@ window.addEventListener('storage',e=>{
   if(e.key==='herd2.guest.'+festival.id&&!user){guest=storage.get('guest.'+festival.id,[]);render()}
   if(e.key==='herd2.last'&&storage.get('last')?.id!==user?.id)refresh()
 });
-setInterval(()=>{if(document.hidden||!navigator.onLine||held||changing||authBusy)return;if(group||!online||user&&Object.keys(queue()).length)refresh()},15000);
+setInterval(()=>{if(document.hidden||!navigator.onLine||held||changing||authBusy)return;if(group||festival.version||!online||user&&Object.keys(queue()).length)refresh()},15000);
 async function boot(){
   invite=location.hash.startsWith('#join=')?getInvite(location.hash):'';
   if(location.hash)history.replaceState(null,'',location.pathname);
   title();render();
   let lastRoom='';
   try{const last=JSON.parse(sessionStorage.getItem('herd.room'));if(last?.id===storage.get('last')?.id&&!invite)lastRoom=last?.group||''}catch{}
-  const available=await refresh(lastRoom,true);
+  const available=await refresh(lastRoom,true,invite?FESTIVALS[0].id:storage.get('event',festival.id));
   if(!available&&!verified){
     opening=false;
     const prev=storage.get('last');
+    const last=storage.get('offlineProgram');
+    if(prev&&last?.id===prev.id&&last.festival?.id===storage.get('event'))useEvent(last.festival);
     if(prev&&prev.id){user={id:prev.id,name:'Offline',color:colors[0]};picks[user.id]=storage.get('own.'+scope(),[]);overlay();render()}
     status()
   }

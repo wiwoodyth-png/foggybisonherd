@@ -47,3 +47,20 @@ CREATE TABLE IF NOT EXISTS picks (
   PRIMARY KEY(circle_id,user_id,festival,act),
   FOREIGN KEY(circle_id,user_id) REFERENCES members(circle_id,user_id) ON DELETE CASCADE
 );
+
+-- Custom lineups. Sharing makes the lineup available, never an owner's picks.
+CREATE TABLE IF NOT EXISTS programs (
+ id TEXT PRIMARY KEY NOT NULL,
+ owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ version INTEGER NOT NULL,
+ title TEXT NOT NULL,
+ first_date TEXT NOT NULL,
+ body TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS programs_owner ON programs(owner);
+CREATE TABLE IF NOT EXISTS program_links (
+ program TEXT NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+ circle TEXT NOT NULL REFERENCES circles(id) ON DELETE CASCADE,
+ PRIMARY KEY(program,circle)
+);
+CREATE INDEX IF NOT EXISTS program_groups ON program_links(circle,program);
