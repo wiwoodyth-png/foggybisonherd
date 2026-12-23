@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Foggy Bison Herd · Festival planner</title>
+<meta name="theme-color" content="#123c36">
+<meta name="description" content="Plan your weekend at Outside Lands. Pick sets, spot conflicts and compare schedules with your friends.">
+<link rel="icon" href="/bison.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+ <div class="bar limit">
+  <button data-do="festival" class="brand" aria-label="Foggy Bison Herd, choose festival"><img src="/bison.svg" width="42" height="29" alt="">Foggy Bison Herd</button>
+  <button class="search" data-do="search"><i data-icon="search"></i>Search bands</button>
+  <button class="login" data-do="account" id="account">Sign in</button>
+ </div>
+ <section class="hero"><div class="limit scene"><div class="art"><img alt="" src="/bison.svg"></div><div id="title"></div></div></section>
+</header>
+<main class="limit">
+ <div id="crew"></div>
+ <div id="notice" role="status"></div>
+ <div id="view" aria-label="Festival schedule"></div><div class="stamp" id="stamp"></div>
+</main>
+<nav aria-label="Festival tools" id="nav"></nav>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>This festival planner needs JavaScript to display the schedule.</noscript>
+</body>
+</html>
